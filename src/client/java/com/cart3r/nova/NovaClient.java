@@ -6,27 +6,58 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 public final class NovaClient implements ClientModInitializer {
     public static final String MOD_ID = "nova-client";
     public static boolean fpsEnabled = true;
     public static boolean clockEnabled = true;
     public static boolean keysEnabled = true;
-    public static boolean cpsEnabled = false;
-    public static boolean pingEnabled = false;
+    public static boolean cpsEnabled = true;
+    public static boolean pingEnabled = true;
+    public static boolean armorEnabled = true;
+    public static boolean potionsEnabled = true;
+    public static boolean totemsEnabled = true;
     public static int keystrokesX = 8;
     public static int keystrokesY = 48;
+    public static int leftCps;
+    public static int rightCps;
+
     private static boolean cWasDown;
+    private static boolean leftWasDown;
+    private static boolean rightWasDown;
+    private static final Deque<Long> leftClicks = new ArrayDeque<>();
+    private static final Deque<Long> rightClicks = new ArrayDeque<>();
 
     @Override
     public void onInitializeClient() {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "nova_hud"), NovaHud::render);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            boolean down = GLFW.glfwGetKey(client.getWindow().handle(), GLFW.GLFW_KEY_C) == GLFW.GLFW_PRESS;
+            long window = client.getWindow().handle();
+            boolean down = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_C) == GLFW.GLFW_PRESS;
             if (down && !cWasDown && client.screen == null) {
                 client.setScreen(new NovaMenuScreen());
             }
             cWasDown = down;
+
+            boolean leftDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+            boolean rightDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
+            long now = System.currentTimeMillis();
+            if (leftDown && !leftWasDown) leftClicks.addLast(now);
+            if (rightDown && !rightWasDown) rightClicks.addLast(now);
+            leftWasDown = leftDown;
+            rightWasDown = rightDown;
+
+            trimClicks(leftClicks, now);
+            trimClicks(rightClicks, now);
+            leftCps = leftClicks.size();
+            rightCps = rightClicks.size();
         });
+    }
+
+    private static void trimClicks(Deque<Long> clicks, long now) {
+        while (!clicks.isEmpty() && now - clicks.peekFirst() > 1000L) clicks.removeFirst();
     }
 
     public static void toggle(String module) {
@@ -36,6 +67,9 @@ public final class NovaClient implements ClientModInitializer {
             case "Keystrokes" -> keysEnabled = !keysEnabled;
             case "CPS" -> cpsEnabled = !cpsEnabled;
             case "Ping" -> pingEnabled = !pingEnabled;
+            case "Armor" -> armorEnabled = !armorEnabled;
+            case "Potions" -> potionsEnabled = !potionsEnabled;
+            case "Totems" -> totemsEnabled = !totemsEnabled;
         }
     }
 
@@ -46,6 +80,9 @@ public final class NovaClient implements ClientModInitializer {
             case "Keystrokes" -> keysEnabled;
             case "CPS" -> cpsEnabled;
             case "Ping" -> pingEnabled;
+            case "Armor" -> armorEnabled;
+            case "Potions" -> potionsEnabled;
+            case "Totems" -> totemsEnabled;
             default -> false;
         };
     }
