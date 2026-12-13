@@ -32,7 +32,7 @@ public final class NovaHud {
         }
     }
 
-    private static void drawPanel(GuiGraphicsExtractor graphics, Minecraft mc, String text, int x, int y) {
+    private static void drawPanel(GuiGraphics graphics, Minecraft mc, String text, int x, int y) {
         int width = mc.font.width(text) + 12;
         graphics.fill(x, y, x + width, y + 15, 0xC9101B31);
         graphics.fill(x, y, x + 2, y + 15, 0xFF3978D8);
