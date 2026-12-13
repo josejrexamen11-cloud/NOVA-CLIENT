@@ -66,7 +66,7 @@ public final class NovaHud {
 
     private static void drawArmor(GuiGraphics g, Minecraft mc, int x, int y) {
         int slot = 0;
-        for (ItemStack stack : mc.player.getArmorSlots()) {
+        for (ItemStack stack : mc.player.getInventory().armor) {
             int drawX = x + slot * 38;
             g.fill(drawX, y, drawX + 34, y + 34, 0xC9101B31);
             if (!stack.isEmpty()) {
