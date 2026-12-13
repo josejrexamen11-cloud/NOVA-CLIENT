@@ -2,6 +2,9 @@ package com.cart3r.nova;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.ItemStack;
+
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
@@ -14,15 +17,69 @@ public final class NovaHud {
         if (mc.options.hideGui || mc.player == null) return;
         int x = 8;
         int y = 8;
+
         if (NovaClient.fpsEnabled) {
             drawPanel(graphics, mc, "FPS  " + mc.getFps(), x, y);
             y += 19;
         }
         if (NovaClient.clockEnabled) {
             drawPanel(graphics, mc, "TIME  " + LocalTime.now().format(CLOCK), x, y);
+            y += 19;
+        }
+        if (NovaClient.pingEnabled) {
+            int ping = -1;
+            if (mc.getConnection() != null) {
+                var info = mc.getConnection().getPlayerInfo(mc.player.getUUID());
+                if (info != null) ping = info.getLatency();
+            }
+            drawPanel(graphics, mc, "PING  " + (ping < 0 ? "--" : ping + " ms"), x, y);
+            y += 19;
+        }
+        if (NovaClient.totemsEnabled) {
+            int count = 0;
+            for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) {
+                ItemStack stack = mc.player.getInventory().getItem(i);
+                if (stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) count += stack.getCount();
+            }
+            drawPanel(graphics, mc, "TOTEMS  " + count, x, y);
+            y += 19;
+        }
+        if (NovaClient.armorEnabled) {
+            drawArmor(graphics, mc, x, y);
+            y += 38;
+        }
+        if (NovaClient.potionsEnabled) {
+            int effectY = y;
+            for (MobEffectInstance effect : mc.player.getActiveEffects()) {
+                String name = effect.getEffect().value().getDisplayName().getString();
+                int seconds = Math.max(0, effect.getDuration() / 20);
+                String duration = String.format("%d:%02d", seconds / 60, seconds % 60);
+                String level = effect.getAmplifier() > 0 ? " " + (effect.getAmplifier() + 1) : "";
+                drawPanel(graphics, mc, name + level + "  " + duration, x, effectY);
+                effectY += 19;
+            }
         }
         if (NovaClient.keysEnabled) {
             drawKeystrokes(graphics, mc, NovaClient.keystrokesX, NovaClient.keystrokesY);
+        }
+    }
+
+    private static void drawArmor(GuiGraphics g, Minecraft mc, int x, int y) {
+        int slot = 0;
+        for (ItemStack stack : mc.player.getArmorSlots()) {
+            int drawX = x + slot * 38;
+            g.fill(drawX, y, drawX + 34, y + 34, 0xC9101B31);
+            if (!stack.isEmpty()) {
+                g.renderItem(stack, drawX + 9, y + 2);
+                if (stack.isDamageableItem()) {
+                    int remaining = Math.max(0, 100 - (int) (100.0 * stack.getDamageValue() / stack.getMaxDamage()));
+                    String text = remaining + "%";
+                    g.drawCenteredString(mc.font, text, drawX + 17, y + 22, remaining <= 20 ? 0xFFFF5555 : 0xFFFFFFFF);
+                }
+            } else {
+                g.drawCenteredString(mc.font, "-", drawX + 17, y + 12, 0xFF8996AA);
+            }
+            slot++;
         }
     }
 
@@ -39,8 +96,8 @@ public final class NovaHud {
 
         int mouseY = y + (key + gap) * 2;
         int mouseWidth = (width - gap) / 2;
-        drawMouse(g, mc, "LMB", "0 CPS", x, mouseY, mouseWidth, 62);
-        drawMouse(g, mc, "RMB", "0 CPS", x + mouseWidth + gap, mouseY, mouseWidth, 62);
+        drawMouse(g, mc, "LMB", NovaClient.leftCps + " CPS", x, mouseY, mouseWidth, 62);
+        drawMouse(g, mc, "RMB", NovaClient.rightCps + " CPS", x + mouseWidth + gap, mouseY, mouseWidth, 62);
 
         int spaceY = mouseY + 62 + gap;
         g.fill(x, spaceY, x + width, spaceY + 56, 0xB85C5C5C);
