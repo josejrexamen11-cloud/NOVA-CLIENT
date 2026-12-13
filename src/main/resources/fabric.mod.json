@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "nova-client",
+  "version": "${version}",
+  "name": "NOVA Client",
+  "description": "A lightweight, client-side Minecraft utility and HUD mod.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.cart3r.nova.NovaClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
