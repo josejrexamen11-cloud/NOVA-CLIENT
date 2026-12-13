@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.EquipmentSlot;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -66,7 +67,13 @@ public final class NovaHud {
 
     private static void drawArmor(GuiGraphics g, Minecraft mc, int x, int y) {
         int slot = 0;
-        for (ItemStack stack : mc.player.getInventory().armor) {
+        ItemStack[] armor = {
+                mc.player.getItemBySlot(EquipmentSlot.HEAD),
+                mc.player.getItemBySlot(EquipmentSlot.CHEST),
+                mc.player.getItemBySlot(EquipmentSlot.LEGS),
+                mc.player.getItemBySlot(EquipmentSlot.FEET)
+        };
+        for (ItemStack stack : armor) {
             int drawX = x + slot * 38;
             g.fill(drawX, y, drawX + 34, y + 34, 0xC9101B31);
             if (!stack.isEmpty()) {
