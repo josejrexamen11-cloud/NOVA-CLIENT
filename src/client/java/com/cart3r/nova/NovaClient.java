@@ -13,17 +13,17 @@ public final class NovaClient implements ClientModInitializer {
     public static boolean keysEnabled = true;
     public static boolean cpsEnabled = false;
     public static boolean pingEnabled = false;
-    private static boolean rightShiftWasDown;
+    private static boolean cWasDown;
 
     @Override
     public void onInitializeClient() {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "nova_hud"), NovaHud::render);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            boolean down = GLFW.glfwGetKey(client.getWindow().handle(), GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
-            if (down && !rightShiftWasDown && client.screen == null) {
+            boolean down = GLFW.glfwGetKey(client.getWindow().handle(), GLFW.GLFW_KEY_C) == GLFW.GLFW_PRESS;
+            if (down && !cWasDown && client.screen == null) {
                 client.setScreen(new NovaMenuScreen());
             }
-            rightShiftWasDown = down;
+            cWasDown = down;
         });
     }
 
