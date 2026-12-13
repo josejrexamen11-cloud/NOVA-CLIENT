@@ -3,7 +3,7 @@
 A standalone client-side Fabric mod for Minecraft Java Edition 1.21.11.
 
 ## Current features
-- Right Shift opens the NOVA in-game menu.
+- Press C to open the NOVA in-game menu.
 - Dark navy/blue module panel.
 - Toggleable FPS, clock, and WASD HUD elements.
 - Fabric client-only mod; no server installation is required.
