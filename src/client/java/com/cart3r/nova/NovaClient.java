@@ -36,8 +36,14 @@ public final class NovaClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             long window = client.getWindow().handle();
             boolean down = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_C) == GLFW.GLFW_PRESS;
-            if (down && !cWasDown && client.screen == null) {
-                client.setScreen(new NovaMenuScreen());
+
+            // C toggles only the NOVA menu; it does not close unrelated screens.
+            if (down && !cWasDown) {
+                if (client.screen == null) {
+                    client.setScreen(new NovaMenuScreen());
+                } else if (client.screen instanceof NovaMenuScreen) {
+                    client.setScreen(null);
+                }
             }
             cWasDown = down;
 
