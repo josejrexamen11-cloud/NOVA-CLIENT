@@ -13,6 +13,8 @@ public final class NovaClient implements ClientModInitializer {
     public static boolean keysEnabled = true;
     public static boolean cpsEnabled = false;
     public static boolean pingEnabled = false;
+    public static int keystrokesX = 8;
+    public static int keystrokesY = 48;
     private static boolean cWasDown;
 
     @Override
