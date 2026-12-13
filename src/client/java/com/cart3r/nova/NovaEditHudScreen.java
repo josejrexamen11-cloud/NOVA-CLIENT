@@ -2,6 +2,7 @@ package com.cart3r.nova;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -15,12 +16,17 @@ public final class NovaEditHudScreen extends Screen {
     }
 
     @Override
+    protected void init() {
+        addRenderableWidget(Button.builder(Component.literal("Done"), button -> onClose())
+                .bounds(width / 2 - 50, height - 32, 100, 20).build());
+    }
+
+    @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         graphics.fill(0, 0, width, height, 0x99030812);
         graphics.drawCenteredString(font, "EDIT HUD", width / 2, 14, 0xFF83B7FF);
         graphics.drawCenteredString(font, "Drag the keystrokes panel to move it", width / 2, 28, 0xFFFFFFFF);
         NovaHud.drawKeystrokes(graphics, Minecraft.getInstance(), NovaClient.keystrokesX, NovaClient.keystrokesY);
-        graphics.drawCenteredString(font, "Press Done to return", width / 2, height - 22, 0xFFB7C8E2);
         super.render(graphics, mouseX, mouseY, delta);
     }
 
