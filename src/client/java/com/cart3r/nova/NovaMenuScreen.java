@@ -1,0 +1,57 @@
+package com.cart3r.nova;
+
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+public final class NovaMenuScreen extends Screen {
+    public NovaMenuScreen() {
+        super(Component.literal("NOVA Client"));
+    }
+
+    @Override
+    protected void init() {
+        int panelWidth = Math.min(360, this.width - 32);
+        int left = (this.width - panelWidth) / 2;
+        int top = Math.max(28, (this.height - 230) / 2);
+        int buttonWidth = Math.min(145, (panelWidth - 28) / 2);
+        addModuleButton("FPS", left + 14, top + 58, buttonWidth);
+        addModuleButton("Clock", left + 14 + buttonWidth + 8, top + 58, buttonWidth);
+        addModuleButton("Keystrokes", left + 14, top + 88, buttonWidth);
+        addModuleButton("CPS", left + 14 + buttonWidth + 8, top + 88, buttonWidth);
+        addModuleButton("Ping", left + 14, top + 118, buttonWidth);
+        addRenderableWidget(Button.builder(Component.literal("Close"), button -> onClose())
+                .bounds(left + 14, top + 170, panelWidth - 28, 20).build());
+    }
+
+    private void addModuleButton(String module, int x, int y, int width) {
+        addRenderableWidget(Button.builder(label(module), button -> {
+            NovaClient.toggle(module);
+            button.setMessage(label(module));
+        }).bounds(x, y, width, 22).build());
+    }
+
+    private Component label(String module) {
+        return Component.literal(module + "  " + (NovaClient.enabled(module) ? "ON" : "OFF"));
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        graphics.fill(0, 0, this.width, this.height, 0x99030812);
+        int panelWidth = Math.min(360, this.width - 32);
+        int left = (this.width - panelWidth) / 2;
+        int top = Math.max(28, (this.height - 230) / 2);
+        graphics.fill(left, top, left + panelWidth, top + 205, 0xF00A1428);
+        graphics.outline(left, top, panelWidth, 205, 0xFF28599C);
+        graphics.fill(left, top, left + panelWidth, top + 3, 0xFF3978D8);
+        graphics.text(this.font, "NOVA CLIENT", left + 14, top + 16, 0xFF83B7FF, true);
+        graphics.text(this.font, "CLIENT MODULES  /  RIGHT SHIFT", left + 14, top + 36, 0xFFB7C8E2, false);
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}
