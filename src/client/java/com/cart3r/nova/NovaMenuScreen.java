@@ -59,10 +59,6 @@ public final class NovaMenuScreen extends Screen {
             addRenderableWidget(Button.builder(perfLabel("RECORDING MODE", NovaClient.performanceMode == NovaClient.PerformanceMode.RECORDING),
                     b -> { NovaClient.toggleRecordingMode(minecraft); rebuildWidgets(); })
                     .bounds(contentLeft, y + 34, contentWidth, 27).build());
-        } else {
-            addRenderableWidget(Button.builder(Component.literal("FREE LOOK KEY: " + keyName(NovaClient.freeLookKey)),
-                    b -> { page = Page.PVP; scroll = 0; rebuildWidgets(); })
-                    .bounds(contentLeft, contentTop, contentWidth, 27).build());
         }
 
         addRenderableWidget(Button.builder(Component.literal("CLOSE  [ESC]"), b -> onClose())
@@ -145,6 +141,13 @@ public final class NovaMenuScreen extends Screen {
             if (visibleModules.size() > maxVisible) {
                 g.drawString(font, "SCROLL FOR MORE", contentLeft, panelTop + panelHeight - 43, MUTED, false);
             }
+        } else {
+            g.drawString(font, "RIGHT SHIFT", contentLeft, contentTop + 8, TEXT, true);
+            g.drawString(font, "Open or close the HUD editor.", contentLeft, contentTop + 23, MUTED, false);
+            g.drawString(font, "ESC", contentLeft, contentTop + 52, TEXT, true);
+            g.drawString(font, "Close the client menu.", contentLeft, contentTop + 67, MUTED, false);
+            g.drawString(font, "FREE LOOK KEY", contentLeft, contentTop + 96, TEXT, true);
+            g.drawString(font, keyName(NovaClient.freeLookKey), contentLeft, contentTop + 111, MUTED, false);
         }
     }
 
