@@ -18,25 +18,14 @@ public final class NovaEditHudScreen extends Screen {
 
     @Override
     protected void init() {
-        // Compact centered module menu, kept separate from the draggable HUD elements.
-        int menuWidth = Math.min(224, Math.max(176, width - 24));
+        // One clear center button opens the full client mod menu.
+        int menuWidth = Math.min(240, Math.max(190, width - 32));
+        int menuHeight = 76;
         int left = (width - menuWidth) / 2;
-        int top = Math.max(38, (height - 190) / 2);
-        int gap = 6;
-        int buttonWidth = (menuWidth - 22 - gap) / 2;
-        String[] modules = NovaClient.HUD_MODULES;
-        for (int i = 0; i < modules.length; i++) {
-            final String module = modules[i];
-            int col = i % 2;
-            int row = i / 2;
-            addRenderableWidget(Button.builder(moduleLabel(module), button -> {
-                NovaClient.toggle(module);
-                button.setMessage(moduleLabel(module));
-            }).bounds(left + 8 + col * (buttonWidth + gap), top + 26 + row * 25, buttonWidth, 20).build());
-        }
-        addRenderableWidget(Button.builder(Component.literal("MOD MENU"), button -> {
-            // This screen itself is the centered mod menu while editing the HUD.
-        }).bounds(left + 8, top + 2, menuWidth - 16, 20).build());
+        int top = (height - menuHeight) / 2;
+        addRenderableWidget(Button.builder(Component.literal("OPEN MOD MENU  >"), button ->
+                minecraft.setScreen(new NovaMenuScreen()))
+                .bounds(left + 12, top + 28, menuWidth - 24, 30).build());
         addRenderableWidget(Button.builder(Component.literal("DONE  [C]"), button -> onClose())
                 .bounds(width / 2 - 52, height - 28, 104, 20).build());
     }
@@ -50,13 +39,15 @@ public final class NovaEditHudScreen extends Screen {
         g.fill(0, 0, width, height, 0x99030812);
         g.drawCenteredString(font, "EDIT HUD  /  PRESS C TO CLOSE", width / 2, 10, 0xFF83B7FF);
         g.drawCenteredString(font, "Drag overlays to move them; drag the blue corner to resize", width / 2, 23, 0xFFFFFFFF);
-        int menuWidth = Math.min(224, Math.max(176, width - 24));
+        int menuWidth = Math.min(240, Math.max(190, width - 32));
+        int menuHeight = 76;
         int menuLeft = (width - menuWidth) / 2;
-        int menuTop = Math.max(38, (height - 190) / 2);
-        g.fill(menuLeft, menuTop, menuLeft + menuWidth, menuTop + 132, 0xE0091428);
+        int menuTop = (height - menuHeight) / 2;
+        g.fill(menuLeft, menuTop, menuLeft + menuWidth, menuTop + menuHeight, 0xE0091428);
         g.fill(menuLeft, menuTop, menuLeft + menuWidth, menuTop + 2, 0xFF3978D8);
-        g.fill(menuLeft, menuTop, menuLeft + 1, menuTop + 132, 0xFF3978D8);
-        g.fill(menuLeft + menuWidth - 1, menuTop, menuLeft + menuWidth, menuTop + 132, 0xFF3978D8);
+        g.fill(menuLeft, menuTop, menuLeft + 1, menuTop + menuHeight, 0xFF3978D8);
+        g.fill(menuLeft + menuWidth - 1, menuTop, menuLeft + menuWidth, menuTop + menuHeight, 0xFF3978D8);
+        g.drawCenteredString(font, "NOVA CLIENT", width / 2, menuTop + 10, 0xFFB7D5FF);
         Minecraft mc = Minecraft.getInstance();
         for (int i = 0; i < NovaClient.HUD_MODULES.length; i++) {
             String module = NovaClient.HUD_MODULES[i];
@@ -81,6 +72,8 @@ public final class NovaEditHudScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        // Let the center OPEN MOD MENU button receive the click before HUD drag hit-tests.
+        if (super.mouseClicked(event, doubleClick)) return true;
         if (event.button() == 0) {
             int mx = (int)event.x(), my = (int)event.y();
             Minecraft mc = Minecraft.getInstance();
@@ -104,7 +97,7 @@ public final class NovaEditHudScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(event, doubleClick);
+        return false;
     }
 
     @Override
