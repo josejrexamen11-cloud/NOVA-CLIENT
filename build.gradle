@@ -17,10 +17,14 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    annotationProcessor "net.fabricmc:sponge-mixin:0.15.5+mixin.0.8.7"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
 loom {
+    mixin {
+        defaultRefmapName = "nova-client-refmap.json"
+    }
     splitEnvironmentSourceSets()
     mods {
         "nova-client" {
