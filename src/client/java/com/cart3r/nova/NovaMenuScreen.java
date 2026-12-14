@@ -4,6 +4,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
 
 public final class NovaMenuScreen extends Screen {
     private static final int NAVY = 0xF0091428;
@@ -11,6 +12,7 @@ public final class NovaMenuScreen extends Screen {
     private static final int ACCENT = 0xFF3978D8;
     private static final int MUTED = 0xFF9DB3D1;
     private int page;
+    private boolean waitingForFreeLookKey;
 
     public NovaMenuScreen() {
         super(Component.literal("NOVA Client"));
@@ -41,6 +43,10 @@ public final class NovaMenuScreen extends Screen {
                 int row = i / 3;
                 addModuleButton(modules[i], left + 14 + col * (colWidth + gap), contentY + row * 36, colWidth);
             }
+            addRenderableWidget(Button.builder(freeLookKeyLabel(), button -> {
+                waitingForFreeLookKey = true;
+                button.setMessage(Component.literal("PRESS A KEY...  [ESC CANCELS]"));
+            }).bounds(left + 14 + 2 * (colWidth + gap), contentY + 3 * 36, colWidth, 26).build());
         } else if (page == 1) {
             addRenderableWidget(Button.builder(performanceLabel("FPS BOOST"), button -> {
                 NovaClient.toggleFpsBoost(minecraft);
@@ -73,6 +79,32 @@ public final class NovaMenuScreen extends Screen {
             NovaClient.toggle(module);
             button.setMessage(moduleLabel(module));
         }).bounds(x, y, width, 26).build());
+    }
+
+    private Component freeLookKeyLabel() {
+        return Component.literal("FREE LOOK KEY: " + keyName(NovaClient.freeLookKey));
+    }
+
+    private String keyName(int key) {
+        String name = GLFW.glfwGetKeyName(key, 0);
+        if (name != null) return name.toUpperCase();
+        return key == GLFW.GLFW_KEY_SPACE ? "SPACE" : "KEY " + key;
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (waitingForFreeLookKey) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                waitingForFreeLookKey = false;
+                rebuildWidgets();
+                return true;
+            }
+            NovaClient.freeLookKey = keyCode;
+            waitingForFreeLookKey = false;
+            rebuildWidgets();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     private Component moduleLabel(String module) {
