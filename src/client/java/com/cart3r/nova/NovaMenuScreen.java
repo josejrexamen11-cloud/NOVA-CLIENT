@@ -3,6 +3,7 @@ package com.cart3r.nova;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
@@ -92,8 +93,9 @@ public final class NovaMenuScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyEvent event) {
         if (waitingForFreeLookKey) {
+            int keyCode = event.key();
             if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
                 waitingForFreeLookKey = false;
                 rebuildWidgets();
@@ -104,16 +106,11 @@ public final class NovaMenuScreen extends Screen {
             rebuildWidgets();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     private Component moduleLabel(String module) {
         return Component.literal(module + "     " + (NovaClient.enabled(module) ? "ON" : "OFF"));
-    }
-
-    private Component fpsBoostLabel() {
-        return Component.literal("FPS BOOST  " +
-                (NovaClient.performanceMode == NovaClient.PerformanceMode.BOOST ? "ON" : "OFF"));
     }
 
     private Component performanceLabel(String name) {
