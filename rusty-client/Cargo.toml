@@ -1,0 +1,13 @@
+[package]
+name = "rusty-client"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Rusty Client PvP HUD for Starling"
+
+[lib]
+crate-type = ["cdylib"]
+name = "mod_rusty_client"
+
+[dependencies]
+sunrise-mod-api = { path = ".sunrise/sdk/api/crates/sunrise-mod-api" }
