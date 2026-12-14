@@ -19,6 +19,10 @@ public final class NovaClient implements ClientModInitializer {
     public static boolean armorEnabled = true;
     public static boolean potionsEnabled = true;
     public static boolean totemsEnabled = true;
+    public static final String[] HUD_MODULES = {"FPS", "Clock", "Keystrokes", "CPS", "Ping", "Armor", "Potions", "Totems"};
+    public static final int[] hudX = {8, 8, 8, 8, 8, 8, 8, 8};
+    public static final int[] hudY = {8, 27, 48, 260, 46, 65, 110, 84};
+    public static final float[] hudScale = {1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f};
     public static int keystrokesX = 8;
     public static int keystrokesY = 48;
     public static int leftCps;
