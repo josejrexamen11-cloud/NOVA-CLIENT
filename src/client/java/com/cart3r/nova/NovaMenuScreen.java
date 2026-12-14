@@ -6,70 +6,131 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public final class NovaMenuScreen extends Screen {
+    private static final int NAVY = 0xF0091428;
+    private static final int PANEL = 0xF010203A;
+    private static final int ACCENT = 0xFF3978D8;
+    private static final int MUTED = 0xFF9DB3D1;
+    private int page;
+
     public NovaMenuScreen() {
         super(Component.literal("NOVA Client"));
     }
 
     @Override
     protected void init() {
-        int panelWidth = Math.min(360, this.width - 32);
+        int panelWidth = Math.min(500, this.width - 24);
+        int panelHeight = Math.min(316, this.height - 24);
         int left = (this.width - panelWidth) / 2;
-        int top = Math.max(12, (this.height - 310) / 2);
-        int buttonWidth = Math.min(145, (panelWidth - 28) / 2);
-        addModuleButton("FPS", left + 14, top + 58, buttonWidth);
-        addModuleButton("Clock", left + 14 + buttonWidth + 8, top + 58, buttonWidth);
-        addModuleButton("Keystrokes", left + 14, top + 88, buttonWidth);
-        addModuleButton("CPS", left + 14 + buttonWidth + 8, top + 88, buttonWidth);
-        addModuleButton("Ping", left + 14, top + 118, buttonWidth);
-        addModuleButton("Armor", left + 14 + buttonWidth + 8, top + 118, buttonWidth);
-        addModuleButton("Potions", left + 14, top + 148, buttonWidth);
-        addModuleButton("Totems", left + 14 + buttonWidth + 8, top + 148, buttonWidth);
-        addRenderableWidget(Button.builder(performanceLabel("FPS BOOST"), button -> {
-            NovaClient.toggleFpsBoost(minecraft);
-            button.setMessage(performanceLabel("FPS BOOST"));
-        }).bounds(left + 14, top + 180, panelWidth - 28, 20).build());
-        addRenderableWidget(Button.builder(performanceLabel("RECORDING MODE"), button -> {
-            NovaClient.toggleRecordingMode(minecraft);
-            button.setMessage(performanceLabel("RECORDING MODE"));
-        }).bounds(left + 14, top + 204, panelWidth - 28, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Edit HUD"), button -> minecraft.setScreen(new NovaEditHudScreen()))
-                .bounds(left + 14, top + 232, panelWidth - 28, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Close"), button -> onClose())
-                .bounds(left + 14, top + 258, panelWidth - 28, 20).build());
+        int top = (this.height - panelHeight) / 2;
+        int inner = panelWidth - 28;
+
+        int navY = top + 54;
+        int navGap = 6;
+        int navWidth = (inner - navGap * 2) / 3;
+        addTab("MODULES", 0, left + 14, navY, navWidth);
+        addTab("PERFORMANCE", 1, left + 14 + navWidth + navGap, navY, navWidth);
+        addTab("HUD EDITOR", 2, left + 14 + (navWidth + navGap) * 2, navY, navWidth);
+
+        int contentY = top + 94;
+        if (page == 0) {
+            int gap = 8;
+            int colWidth = (inner - gap) / 2;
+            String[] modules = {"FPS", "Clock", "Keystrokes", "CPS", "Ping", "Armor", "Potions", "Totems"};
+            for (int i = 0; i < modules.length; i++) {
+                int col = i % 2;
+                int row = i / 2;
+                addModuleButton(modules[i], left + 14 + col * (colWidth + gap), contentY + row * 34, colWidth);
+            }
+        } else if (page == 1) {
+            addRenderableWidget(Button.builder(performanceLabel("FPS BOOST"), button -> {
+                NovaClient.toggleFpsBoost(minecraft);
+                button.setMessage(performanceLabel("FPS BOOST"));
+                updatePerformanceButtonLabels();
+            }).bounds(left + 14, contentY + 4, inner, 26).build());
+            addRenderableWidget(Button.builder(performanceLabel("RECORDING MODE"), button -> {
+                NovaClient.toggleRecordingMode(minecraft);
+                button.setMessage(performanceLabel("RECORDING MODE"));
+                updatePerformanceButtonLabels();
+            }).bounds(left + 14, contentY + 38, inner, 26).build());
+        } else {
+            addRenderableWidget(Button.builder(Component.literal("OPEN EDIT HUD"), button ->
+                    minecraft.setScreen(new NovaEditHudScreen()))
+                    .bounds(left + 14, contentY + 4, inner, 28).build());
+        }
+
+        addRenderableWidget(Button.builder(Component.literal("CLOSE  [C]"), button -> onClose())
+                .bounds(left + 14, top + panelHeight - 34, inner, 20).build());
     }
 
-    private void addModuleButton(String module, int x, int y, int width) {
-        addRenderableWidget(Button.builder(label(module), button -> {
-            NovaClient.toggle(module);
-            button.setMessage(label(module));
+    private void addTab(String name, int targetPage, int x, int y, int width) {
+        Component label = Component.literal((page == targetPage ? "◆ " : "") + name);
+        addRenderableWidget(Button.builder(label, button -> {
+            page = targetPage;
+            rebuildWidgets();
         }).bounds(x, y, width, 22).build());
     }
 
-    private Component label(String module) {
-        return Component.literal(module + "  " + (NovaClient.enabled(module) ? "ON" : "OFF"));
+    private void addModuleButton(String module, int x, int y, int width) {
+        addRenderableWidget(Button.builder(moduleLabel(module), button -> {
+            NovaClient.toggle(module);
+            button.setMessage(moduleLabel(module));
+        }).bounds(x, y, width, 26).build());
+    }
+
+    private Component moduleLabel(String module) {
+        return Component.literal(module + "     " + (NovaClient.enabled(module) ? "ON" : "OFF"));
     }
 
     private Component performanceLabel(String name) {
         boolean active = name.equals("FPS BOOST")
                 ? NovaClient.performanceMode == NovaClient.PerformanceMode.BOOST
                 : NovaClient.performanceMode == NovaClient.PerformanceMode.RECORDING;
-        return Component.literal(name + "  " + (active ? "ON" : "OFF"));
+        return Component.literal(name + "     " + (active ? "ON" : "OFF"));
+    }
+
+    private void updatePerformanceButtonLabels() {
+        // Button labels are refreshed on the next screen rebuild; the selected profile is
+        // also shown in the live status line rendered below.
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        graphics.fill(0, 0, this.width, this.height, 0x99030812);
-        int panelWidth = Math.min(360, this.width - 32);
+        graphics.fill(0, 0, this.width, this.height, 0xB000050D);
+
+        int panelWidth = Math.min(500, this.width - 24);
+        int panelHeight = Math.min(316, this.height - 24);
         int left = (this.width - panelWidth) / 2;
-        int top = Math.max(12, (this.height - 310) / 2);
-        graphics.fill(left, top, left + panelWidth, top + 294, 0xF00A1428);
-        graphics.fill(left, top, left + panelWidth, top + 1, 0xFF28599C);
-        graphics.fill(left, top + 293, left + panelWidth, top + 252, 0xFF28599C);
-        graphics.fill(left, top, left + 1, top + 252, 0xFF28599C);
-        graphics.fill(left + panelWidth - 1, top, left + panelWidth, top + 252, 0xFF28599C);
-        graphics.fill(left, top, left + panelWidth, top + 3, 0xFF3978D8);
-        graphics.drawString(this.font, "NOVA CLIENT", left + 14, top + 16, 0xFF83B7FF, true);
-        graphics.drawString(this.font, "PVP + CLIENT MODULES  /  PRESS C", left + 14, top + 36, 0xFFB7C8E2, false);
+        int top = (this.height - panelHeight) / 2;
+
+        graphics.fill(left, top, left + panelWidth, top + panelHeight, NAVY);
+        graphics.fill(left, top, left + panelWidth, top + 3, ACCENT);
+        graphics.fill(left, top, left + 1, top + panelHeight, ACCENT);
+        graphics.fill(left + panelWidth - 1, top, left + panelWidth, top + panelHeight, ACCENT);
+        graphics.fill(left + 1, top + 83, left + panelWidth - 1, top + 84, 0xFF233B5D);
+
+        graphics.drawString(this.font, "NOVA", left + 14, top + 13, 0xFF83B7FF, true);
+        graphics.drawString(this.font, "CLIENT", left + 56, top + 13, 0xFFFFFFFF, true);
+        graphics.drawString(this.font, "CLIENT CONTROL CENTER  /  PRESS C TO CLOSE", left + 14, top + 31, MUTED, false);
+
+        if (page == 0) {
+            graphics.drawString(this.font, "HUD MODULES", left + 14, top + 88, 0xFFE6F0FF, true);
+            graphics.drawString(this.font, "Toggle the overlays you want displayed in-game.", left + 14, top + 101, MUTED, false);
+        } else if (page == 1) {
+            graphics.drawString(this.font, "PERFORMANCE PROFILES", left + 14, top + 88, 0xFFE6F0FF, true);
+            String mode = switch (NovaClient.performanceMode) {
+                case OFF -> "OFF  /  VANILLA SETTINGS";
+                case BOOST -> "FPS BOOST ACTIVE";
+                case RECORDING -> "RECORDING MODE ACTIVE";
+            };
+            graphics.drawString(this.font, "CURRENT: " + mode, left + 14, top + 102,
+                    NovaClient.performanceMode == NovaClient.PerformanceMode.OFF ? MUTED : 0xFF79B5FF, false);
+            graphics.drawString(this.font, "Profiles lower visual workload; results depend on your device.", left + 14, top + 119, MUTED, false);
+        } else {
+            graphics.drawString(this.font, "EDIT HUD", left + 14, top + 88, 0xFFE6F0FF, true);
+            graphics.drawString(this.font, "Move enabled overlays and resize each module independently.", left + 14, top + 102, MUTED, false);
+            graphics.drawString(this.font, "Drag a module to move it; use its corner handle to resize.", left + 14, top + 116, MUTED, false);
+        }
+
         super.render(graphics, mouseX, mouseY, delta);
     }
 
