@@ -18,14 +18,14 @@ import java.util.Map;
 
 public final class NovaClient implements ClientModInitializer {
     public static final String MOD_ID = "nova-client";
-    public static boolean fpsEnabled = true;
-    public static boolean clockEnabled = true;
+    public static boolean fpsEnabled = false;
+    public static boolean clockEnabled = false;
     public static boolean keysEnabled = true;
-    public static boolean cpsEnabled = true;
-    public static boolean pingEnabled = true;
-    public static boolean armorEnabled = true;
-    public static boolean potionsEnabled = true;
-    public static boolean totemsEnabled = true;
+    public static boolean cpsEnabled = false;
+    public static boolean pingEnabled = false;
+    public static boolean armorEnabled = false;
+    public static boolean potionsEnabled = false;
+    public static boolean totemsEnabled = false;
     public static boolean crystalOptimizerEnabled = false;
     public static boolean noAnimationsEnabled = false;
     public static boolean freeLookEnabled = false;
@@ -50,7 +50,7 @@ public final class NovaClient implements ClientModInitializer {
     public static PerformanceMode performanceMode = PerformanceMode.OFF;
     private static final Map<OptionInstance<?>, Object> savedOptions = new IdentityHashMap<>();
 
-    private static boolean cWasDown;
+    private static boolean cWasDown;\n    private static boolean rightShiftWasDown;
     private static boolean leftWasDown;
     private static boolean rightWasDown;
     private static final Deque<Long> leftClicks = new ArrayDeque<>();
@@ -63,15 +63,18 @@ public final class NovaClient implements ClientModInitializer {
             long window = client.getWindow().handle();
             boolean down = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_C) == GLFW.GLFW_PRESS;
 
-            // C toggles only the NOVA menu; it does not close unrelated screens.
+            // C opens the module menu; Right Shift opens the HUD editor.
             if (down && !cWasDown) {
-                if (client.screen == null) {
-                    client.setScreen(new NovaEditHudScreen());
-                } else if (client.screen instanceof NovaEditHudScreen || client.screen instanceof NovaMenuScreen) {
-                    client.setScreen(null);
-                }
+                if (client.screen == null) client.setScreen(new NovaMenuScreen());
+                else if (client.screen instanceof NovaMenuScreen) client.setScreen(null);
             }
             cWasDown = down;
+            boolean editDown = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+            if (editDown && !rightShiftWasDown) {
+                if (client.screen == null) client.setScreen(new NovaEditHudScreen());
+                else if (client.screen instanceof NovaEditHudScreen) client.setScreen(null);
+            }
+            rightShiftWasDown = editDown;
 
             boolean freeLookDown = GLFW.glfwGetKey(window, freeLookKey) == GLFW.GLFW_PRESS;
             if (freeLookDown && !freeLookKeyWasDown && client.screen == null) {
