@@ -50,7 +50,8 @@ public final class NovaClient implements ClientModInitializer {
     public static PerformanceMode performanceMode = PerformanceMode.OFF;
     private static final Map<OptionInstance<?>, Object> savedOptions = new IdentityHashMap<>();
 
-    private static boolean cWasDown;\n    private static boolean rightShiftWasDown;
+    private static boolean cWasDown;
+    private static boolean rightShiftWasDown;
     private static boolean leftWasDown;
     private static boolean rightWasDown;
     private static final Deque<Long> leftClicks = new ArrayDeque<>();
@@ -311,6 +312,23 @@ public final class NovaClient implements ClientModInitializer {
 
     private static void trimClicks(Deque<Long> clicks, long now) {
         while (!clicks.isEmpty() && now - clicks.peekFirst() > 1000L) clicks.removeFirst();
+    }
+
+    public static void handleHudClick(double mouseX, double mouseY, int button) {
+        Minecraft mc = Minecraft.getInstance();
+        if (button != 0 || mc == null || mc.player == null || mc.screen != null || mc.options.hideGui) return;
+        int w = mc.getWindow().getGuiScaledWidth();
+        int h = mc.getWindow().getGuiScaledHeight();
+        int panelW = 280, panelH = 112;
+        int left = (w - panelW) / 2;
+        int top = (h - panelH) / 2;
+        if (mouseX >= left - 42 && mouseX <= left - 6 && mouseY >= top + 50 && mouseY <= top + 86) {
+            mc.setScreen(new NovaEditHudScreen());
+        } else if (mouseX >= left + 52 && mouseX <= left + 228 && mouseY >= top + 50 && mouseY <= top + 86) {
+            mc.setScreen(new NovaMenuScreen());
+        } else if (mouseX >= left + 244 && mouseX <= left + 280 && mouseY >= top + 50 && mouseY <= top + 86) {
+            mc.setScreen(new NovaMenuScreen());
+        }
     }
 
     public static void toggle(String module) {
