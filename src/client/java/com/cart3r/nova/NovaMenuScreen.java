@@ -14,7 +14,7 @@ public final class NovaMenuScreen extends Screen {
     protected void init() {
         int panelWidth = Math.min(360, this.width - 32);
         int left = (this.width - panelWidth) / 2;
-        int top = Math.max(12, (this.height - 270) / 2);
+        int top = Math.max(12, (this.height - 310) / 2);
         int buttonWidth = Math.min(145, (panelWidth - 28) / 2);
         addModuleButton("FPS", left + 14, top + 58, buttonWidth);
         addModuleButton("Clock", left + 14 + buttonWidth + 8, top + 58, buttonWidth);
@@ -24,10 +24,18 @@ public final class NovaMenuScreen extends Screen {
         addModuleButton("Armor", left + 14 + buttonWidth + 8, top + 118, buttonWidth);
         addModuleButton("Potions", left + 14, top + 148, buttonWidth);
         addModuleButton("Totems", left + 14 + buttonWidth + 8, top + 148, buttonWidth);
+        addRenderableWidget(Button.builder(performanceLabel("FPS BOOST"), button -> {
+            NovaClient.toggleFpsBoost(minecraft);
+            button.setMessage(performanceLabel("FPS BOOST"));
+        }).bounds(left + 14, top + 180, panelWidth - 28, 20).build());
+        addRenderableWidget(Button.builder(performanceLabel("RECORDING MODE"), button -> {
+            NovaClient.toggleRecordingMode(minecraft);
+            button.setMessage(performanceLabel("RECORDING MODE"));
+        }).bounds(left + 14, top + 204, panelWidth - 28, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Edit HUD"), button -> minecraft.setScreen(new NovaEditHudScreen()))
-                .bounds(left + 14, top + 190, panelWidth - 28, 20).build());
+                .bounds(left + 14, top + 232, panelWidth - 28, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Close"), button -> onClose())
-                .bounds(left + 14, top + 216, panelWidth - 28, 20).build());
+                .bounds(left + 14, top + 258, panelWidth - 28, 20).build());
     }
 
     private void addModuleButton(String module, int x, int y, int width) {
@@ -41,15 +49,22 @@ public final class NovaMenuScreen extends Screen {
         return Component.literal(module + "  " + (NovaClient.enabled(module) ? "ON" : "OFF"));
     }
 
+    private Component performanceLabel(String name) {
+        boolean active = name.equals("FPS BOOST")
+                ? NovaClient.performanceMode == NovaClient.PerformanceMode.BOOST
+                : NovaClient.performanceMode == NovaClient.PerformanceMode.RECORDING;
+        return Component.literal(name + "  " + (active ? "ON" : "OFF"));
+    }
+
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         graphics.fill(0, 0, this.width, this.height, 0x99030812);
         int panelWidth = Math.min(360, this.width - 32);
         int left = (this.width - panelWidth) / 2;
-        int top = Math.max(12, (this.height - 270) / 2);
-        graphics.fill(left, top, left + panelWidth, top + 252, 0xF00A1428);
+        int top = Math.max(12, (this.height - 310) / 2);
+        graphics.fill(left, top, left + panelWidth, top + 294, 0xF00A1428);
         graphics.fill(left, top, left + panelWidth, top + 1, 0xFF28599C);
-        graphics.fill(left, top + 251, left + panelWidth, top + 252, 0xFF28599C);
+        graphics.fill(left, top + 293, left + panelWidth, top + 252, 0xFF28599C);
         graphics.fill(left, top, left + 1, top + 252, 0xFF28599C);
         graphics.fill(left + panelWidth - 1, top, left + panelWidth, top + 252, 0xFF28599C);
         graphics.fill(left, top, left + panelWidth, top + 3, 0xFF3978D8);
