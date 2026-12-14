@@ -185,7 +185,7 @@ public final class NovaHud {
                                 int w, int h, boolean pressed) {
         int fill = pressed ? 0xAA496A4B : 0x66303030;
         g.fill(x, y, x + w, y + h, fill);
-        g.fill(x, y, x + w, y + 1, 0x557FFFFFF);
+        g.fill(x, y, x + w, y + 1, 0x57FFFFFF);
         g.drawCenteredString(mc.font, label, x + w / 2, y + (h - 9) / 2, 0xFFFFFFFF);
     }
 
