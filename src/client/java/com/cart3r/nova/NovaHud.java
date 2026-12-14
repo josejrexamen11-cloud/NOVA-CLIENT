@@ -25,7 +25,7 @@ public final class NovaHud {
 
         // Screenshot-style keystrokes anchored to the lower-left corner.
         if (NovaClient.keysEnabled) {
-            int key = 38, gap = 1, x = 12, y = height - 130;
+            int key = 39, gap = 1, x = (int)(width * 0.18), y = height - 163;
             drawKey(g, mc, "W", x + key + gap, y, key, key, mc.options.keyUp.isDown());
             drawKey(g, mc, "A", x, y + key + gap, key, key, mc.options.keyLeft.isDown());
             drawKey(g, mc, "S", x + key + gap, y + key + gap, key, key, mc.options.keyDown.isDown());
@@ -47,7 +47,7 @@ public final class NovaHud {
     }
 
     private static void drawCenterControls(GuiGraphics g, Minecraft mc, int width, int height) {
-        int panelW = 280, panelH = 112;
+        int panelW = 280, panelH = 230;
         int x = (width - panelW) / 2;
         int y = (height - panelH) / 2;
 
@@ -59,12 +59,12 @@ public final class NovaHud {
         g.fill(x + 1, y + 1, x + panelW - 1, y + panelH - 1, 0x10000000);
 
         // Left: edit-HUD shortcut.
-        drawButton(g, mc, "HUD", x - 42, y + 50, 36, 36);
+        drawButton(g, mc, "HUD", x - 42, y + 150, 36, 36);
         // Center: the only labeled primary button.
-        drawButton(g, mc, "MODS", x + 52, y + 50, 176, 36);
+        drawButton(g, mc, "MODS", x + 3, y + 150, 130, 36);
         // Right: cosmetics shortcut.
-        drawButton(g, mc, "◇", x + 244, y + 50, 36, 36);
-        g.fill(x + 273, y + 48, x + 278, y + 53, 0xFF36C78A);
+        drawButton(g, mc, "◇", x + 137, y + 150, 36, 36);
+        g.fill(x + 166, y + 148, x + 171, y + 153, 0xFF36C78A);
     }
 
     private static void drawButton(GuiGraphics g, Minecraft mc, String label, int x, int y, int w, int h) {
