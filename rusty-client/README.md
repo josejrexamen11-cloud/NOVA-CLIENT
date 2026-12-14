@@ -1,28 +1,29 @@
-# Rusty Client
+# Rusty Client — Starling 0.9.2 compatibility work
 
-Separate native Rust mod project inside NOVA-CLIENT for Starling 0.9.2.
+This directory is a development draft, **not yet an importable Starling 0.9.2 mod**.
 
-## First implementation
+## Important format correction
 
-- FPS readout from Starling's frame callback
-- CPS counter from primary mouse-button events (rolling one-second window)
-- Live WASD indicator (observes input without intercepting it)
-- Minimal center crosshair
-- Draws after the HUD pass; no Java/Fabric code
+I checked the actual Starling v0.9.2 source and its native-mod build service. That release's Android **Compile** path accepts legacy native bundles with this layout:
 
-## Build compatibility
+- root `sunrise-native.json`
+- `mixins/<mod-id>/horizon-mixin.toml`
+- Rust helper source files under that same `mixins/<mod-id>/` folder
 
-Starling 0.9.2 is the launcher/app version, not the native SDK build identifier. A native mod must pin the exact Sunrise game commit and API shipped by the target Starling build. The exact SDK commit has not been confirmed from the public 0.9.2 release metadata, so this project does not invent one.
+The package extension is `.hnmod`. It is not a Fabric `.jar`, and it is not the newer `.smod` project format. The build server specifically rejects packages without `sunrise-native.json` and `horizon-mixin.toml`.
 
-Use the Starling 0.9.2-matched cargo sunrise-mod tool and SDK, generate the native manifest, then run:
+The Rust HUD source currently in this folder uses the newer Sunrise `Hooks` API and is useful as a feature reference, but **must be ported to the legacy mixin bundle before importing it into Starling 0.9.2**. I am keeping it separate from NOVA's existing Fabric source.
 
-    cargo sunrise-mod check
-    cargo sunrise-mod build
+## Planned PvP HUD
 
-The resulting package is target/sunrise-mod/rusty_client.smod. The 0.9.2 source documentation specifies the .smod package format; it is not a .hmod file.
+- FPS
+- CPS
+- WASD keystrokes
+- Crosshair
+- Later: armor/effects HUD, ping, HUD positioning and module settings
 
-## API references
+## References checked
 
-- https://github.com/starling-client/starling/tree/v0.9.2
-- https://github.com/starling-client/starling/blob/v0.9.2/docs/modding/src/start/writing-hooks.md
-- https://github.com/starling-client/starling/blob/v0.9.2/crates/sunrise-mod-vocab/src/host/draw.rs
+- Starling 0.9.2 release: https://github.com/starling-client/starling/releases/tag/v0.9.2
+- Starling native-mod build format: https://github.com/starling-client/starling/blob/v0.9.2/docs/starling-native-mods.md
+- Starling build server implementation: https://github.com/starling-client/starling/blob/v0.9.2/packaging/android/mod_build_server.py
