@@ -50,7 +50,6 @@ public final class NovaClient implements ClientModInitializer {
     public static PerformanceMode performanceMode = PerformanceMode.OFF;
     private static final Map<OptionInstance<?>, Object> savedOptions = new IdentityHashMap<>();
 
-    private static boolean cWasDown;
     private static boolean rightShiftWasDown;
     private static boolean leftWasDown;
     private static boolean rightWasDown;
@@ -62,14 +61,6 @@ public final class NovaClient implements ClientModInitializer {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "nova_hud"), NovaHud::render);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             long window = client.getWindow().handle();
-            boolean down = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_C) == GLFW.GLFW_PRESS;
-
-            // C opens the module menu; Right Shift opens the HUD editor.
-            if (down && !cWasDown) {
-                if (client.screen == null) client.setScreen(new NovaMenuScreen());
-                else if (client.screen instanceof NovaMenuScreen) client.setScreen(null);
-            }
-            cWasDown = down;
             boolean editDown = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
             if (editDown && !rightShiftWasDown) {
                 if (client.screen == null) client.setScreen(new NovaEditHudScreen());
@@ -319,13 +310,12 @@ public final class NovaClient implements ClientModInitializer {
         if (button != 0 || mc == null || mc.player == null || mc.screen != null || mc.options.hideGui) return false;
         int w = mc.getWindow().getGuiScaledWidth();
         int h = mc.getWindow().getGuiScaledHeight();
-        int panelW = 280, panelH = 230;
-        int left = (w - panelW) / 2;
-        int top = (h - panelH) / 2;
-        if (mouseX >= left - 42 && mouseX <= left - 6 && mouseY >= top + 150 && mouseY <= top + 186) {
+        int left = (w - 280) / 2;
+        int rowY = h / 2 + 24;
+        if (mouseX >= left - 42 && mouseX <= left - 6 && mouseY >= rowY && mouseY <= rowY + 36) {
             mc.setScreen(new NovaEditHudScreen());
             return true;
-        } else if (mouseX >= left + 3 && mouseX <= left + 133 && mouseY >= top + 50 && mouseY <= top + 86) {
+        } else if (mouseX >= left + 3 && mouseX <= left + 133 && mouseY >= rowY && mouseY <= rowY + 36) {
             mc.setScreen(new NovaMenuScreen());
             return true;
         } else if (mouseX >= left + 137 && mouseX <= left + 173 && mouseY >= top + 50 && mouseY <= top + 86) {
