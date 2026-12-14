@@ -44,10 +44,6 @@ public final class NovaMenuScreen extends Screen {
                 int row = i / 3;
                 addModuleButton(modules[i], left + 14 + col * (colWidth + gap), contentY + row * 36, colWidth);
             }
-            addRenderableWidget(Button.builder(freeLookKeyLabel(), button -> {
-                waitingForFreeLookKey = true;
-                button.setMessage(Component.literal("PRESS A KEY...  [ESC CANCELS]"));
-            }).bounds(left + 14 + 2 * (colWidth + gap), contentY + 3 * 36, colWidth, 26).build());
         } else if (page == 1) {
             addRenderableWidget(Button.builder(performanceLabel("FPS BOOST"), button -> {
                 NovaClient.toggleFpsBoost(minecraft);
