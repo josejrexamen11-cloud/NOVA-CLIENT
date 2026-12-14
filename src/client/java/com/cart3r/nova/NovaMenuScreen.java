@@ -41,10 +41,6 @@ public final class NovaMenuScreen extends Screen {
                 int row = i / 3;
                 addModuleButton(modules[i], left + 14 + col * (colWidth + gap), contentY + row * 36, colWidth);
             }
-            addRenderableWidget(Button.builder(crystalOptimizerLabel(), button -> {
-                NovaClient.toggleCrystalOptimizer(minecraft);
-                button.setMessage(crystalOptimizerLabel());
-            }).bounds(left + 14 + colWidth + gap, contentY + 3 * 36, colWidth, 26).build());
             addRenderableWidget(Button.builder(fpsBoostLabel(), button -> {
                 NovaClient.toggleFpsBoost(minecraft);
                 button.setMessage(fpsBoostLabel());
@@ -85,11 +81,6 @@ public final class NovaMenuScreen extends Screen {
 
     private Component moduleLabel(String module) {
         return Component.literal(module + "     " + (NovaClient.enabled(module) ? "ON" : "OFF"));
-    }
-
-    private Component crystalOptimizerLabel() {
-        return Component.literal("CRYSTAL OPTIMIZER  " +
-                (NovaClient.crystalOptimizerEnabled ? "ON" : "OFF"));
     }
 
     private Component fpsBoostLabel() {
