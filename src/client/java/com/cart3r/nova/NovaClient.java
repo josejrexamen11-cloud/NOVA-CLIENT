@@ -30,6 +30,7 @@ public final class NovaClient implements ClientModInitializer {
     public static boolean noAnimationsEnabled = false;
     public static boolean freeLookEnabled = false;
     public static boolean stretchScreenEnabled = false;
+    public static boolean stretchScreenEnabled = false;
     public static float freeLookYaw;
     public static float freeLookPitch;
     public static int freeLookKey = GLFW.GLFW_KEY_V;
@@ -324,6 +325,7 @@ public final class NovaClient implements ClientModInitializer {
             case "No Animations" -> toggleNoAnimations(Minecraft.getInstance());
             case "Free Look" -> toggleFreeLook(Minecraft.getInstance());
             case "Stretch Screen" -> stretchScreenEnabled = !stretchScreenEnabled;
+            case "Stretch Screen" -> stretchScreenEnabled = !stretchScreenEnabled;
         }
     }
 
@@ -340,6 +342,7 @@ public final class NovaClient implements ClientModInitializer {
             case "Crystal Optimizer" -> crystalOptimizerEnabled;
             case "No Animations" -> noAnimationsEnabled;
             case "Free Look" -> freeLookEnabled;
+            case "Stretch Screen" -> stretchScreenEnabled;
             case "Stretch Screen" -> stretchScreenEnabled;
             default -> false;
         };
