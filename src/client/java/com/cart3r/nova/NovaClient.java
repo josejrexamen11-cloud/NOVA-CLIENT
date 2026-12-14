@@ -17,7 +17,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 
 public final class NovaClient implements ClientModInitializer {
-    public static final String MOD_ID = "nova-client";
+    public static final String MOD_ID = "rusty-client";
     public static boolean fpsEnabled = false;
     public static boolean clockEnabled = false;
     public static boolean keysEnabled = true;
