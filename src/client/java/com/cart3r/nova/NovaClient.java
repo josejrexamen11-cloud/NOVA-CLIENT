@@ -314,9 +314,9 @@ public final class NovaClient implements ClientModInitializer {
         while (!clicks.isEmpty() && now - clicks.peekFirst() > 1000L) clicks.removeFirst();
     }
 
-    public static void handleHudClick(double mouseX, double mouseY, int button) {
+    public static boolean handleHudClick(double mouseX, double mouseY, int button) {
         Minecraft mc = Minecraft.getInstance();
-        if (button != 0 || mc == null || mc.player == null || mc.screen != null || mc.options.hideGui) return;
+        if (button != 0 || mc == null || mc.player == null || mc.screen != null || mc.options.hideGui) return false;
         int w = mc.getWindow().getGuiScaledWidth();
         int h = mc.getWindow().getGuiScaledHeight();
         int panelW = 280, panelH = 230;
@@ -324,11 +324,15 @@ public final class NovaClient implements ClientModInitializer {
         int top = (h - panelH) / 2;
         if (mouseX >= left - 42 && mouseX <= left - 6 && mouseY >= top + 150 && mouseY <= top + 186) {
             mc.setScreen(new NovaEditHudScreen());
+            return true;
         } else if (mouseX >= left + 3 && mouseX <= left + 133 && mouseY >= top + 50 && mouseY <= top + 86) {
             mc.setScreen(new NovaMenuScreen());
+            return true;
         } else if (mouseX >= left + 137 && mouseX <= left + 173 && mouseY >= top + 50 && mouseY <= top + 86) {
             mc.setScreen(new NovaMenuScreen());
+            return true;
         }
+        return false;
     }
 
     public static void toggle(String module) {
