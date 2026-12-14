@@ -26,7 +26,7 @@ public final class NovaEditHudScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("OPEN MOD MENU  >"), button ->
                 minecraft.setScreen(new NovaMenuScreen()))
                 .bounds(left + 12, top + 28, menuWidth - 24, 30).build());
-        addRenderableWidget(Button.builder(Component.literal("DONE  [C]"), button -> onClose())
+        addRenderableWidget(Button.builder(Component.literal("DONE"), button -> onClose())
                 .bounds(width / 2 - 52, height - 28, 104, 20).build());
     }
 
@@ -37,7 +37,7 @@ public final class NovaEditHudScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         g.fill(0, 0, width, height, 0x99030812);
-        g.drawCenteredString(font, "EDIT HUD  /  PRESS C TO CLOSE", width / 2, 10, 0xFF83B7FF);
+        g.drawCenteredString(font, "EDIT HUD  /  RIGHT SHIFT TO CLOSE", width / 2, 10, 0xFF83B7FF);
         g.drawCenteredString(font, "Drag overlays to move them; drag the blue corner to resize", width / 2, 23, 0xFFFFFFFF);
         int menuWidth = Math.min(240, Math.max(190, width - 32));
         int menuHeight = 76;
