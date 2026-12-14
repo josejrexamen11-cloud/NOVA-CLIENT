@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
     @Inject(method = "getProjectionMatrix", at = @At("RETURN"), cancellable = true, require = 0)
-    private void nova$stretchGameView(CallbackInfoReturnable<Matrix4f> cir) {
+    private void nova$stretchGameView(float fov, CallbackInfoReturnable<Matrix4f> cir) {
         if (NovaClient.stretchScreenEnabled && cir.getReturnValue() != null) {
             Matrix4f stretched = new Matrix4f(cir.getReturnValue());
             stretched.scale(0.75f, 1.0f, 1.0f);
