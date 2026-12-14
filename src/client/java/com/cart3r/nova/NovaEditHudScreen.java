@@ -61,10 +61,11 @@ public final class NovaEditHudScreen extends Screen {
             g.fill(x - 2, y + h, x + w + 2, y + h + 2, 0xFF3978D8);
             g.fill(x - 2, y, x, y + h, 0xFF3978D8);
             g.fill(x + w, y, x + w + 2, y + h, 0xFF3978D8);
-            // Large, high-contrast resize grip at the bottom-right corner.
-            g.fill(x + w - 18, y + h - 18, x + w + 4, y + h + 4, 0xFF10294A);
-            g.fill(x + w - 15, y + h - 15, x + w + 1, y + h + 1, 0xFF69A9FF);
-            g.fill(x + w - 12, y + h - 12, x + w - 8, y + h - 8, 0xFFFFFFFF);
+            // Extra-large resize grip: easy to grab on touch screens.
+            g.fill(x + w - 28, y + h - 28, x + w + 5, y + h + 5, 0xFF10294A);
+            g.fill(x + w - 24, y + h - 24, x + w + 1, y + h + 1, 0xFF69A9FF);
+            g.fill(x + w - 18, y + h - 18, x + w - 10, y + h - 10, 0xFFFFFFFF);
+            g.drawString(font, "↘", x + w - 18, y + h - 20, 0xFF10294A, true);
             g.drawString(font, module, x, Math.max(35, y - 12), 0xFFB7C8E2, true);
         }
         super.render(g, mouseX, mouseY, delta);
@@ -84,7 +85,7 @@ public final class NovaEditHudScreen extends Screen {
                 float scale = NovaClient.hudScale[i];
                 int w = Math.max(24, (int)(NovaHud.moduleWidth(module, mc) * scale));
                 int h = Math.max(18, (int)(NovaHud.moduleHeight(module, mc) * scale));
-                if (mx >= x + w - 20 && mx <= x + w + 8 && my >= y + h - 20 && my <= y + h + 8) {
+                if (mx >= x + w - 30 && mx <= x + w + 10 && my >= y + h - 30 && my <= y + h + 10) {
                     selected = i;
                     resizing = true;
                     resizeStartX = mx;
@@ -107,10 +108,12 @@ public final class NovaEditHudScreen extends Screen {
             if (resizing) {
                 int baseW = Math.max(24, NovaHud.moduleWidth(NovaClient.HUD_MODULES[i], Minecraft.getInstance()));
                 int baseH = Math.max(18, NovaHud.moduleHeight(NovaClient.HUD_MODULES[i], Minecraft.getInstance()));
-                float scaleX = resizeStartScale + ((float)event.x() - resizeStartX) / baseW;
-                float scaleY = resizeStartScale + ((float)event.y() - resizeStartY) / baseH;
-                float scale = Math.max(scaleX, scaleY);
-                NovaClient.hudScale[i] = Math.max(0.5f, Math.min(2.5f, scale));
+                // Uniform scale: diagonal drag changes height and width together.
+                // Drag down/right to enlarge; drag up/left to shrink.
+                float drag = (((float)event.x() - resizeStartX)
+                        + ((float)event.y() - resizeStartY)) / (baseW + baseH);
+                float scale = resizeStartScale + drag;
+                NovaClient.hudScale[i] = Math.max(0.5f, Math.min(3.0f, scale));
             } else {
                 Minecraft mc = Minecraft.getInstance();
                 String module = NovaClient.HUD_MODULES[i];
