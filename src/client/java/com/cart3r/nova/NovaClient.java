@@ -319,14 +319,14 @@ public final class NovaClient implements ClientModInitializer {
         if (button != 0 || mc == null || mc.player == null || mc.screen != null || mc.options.hideGui) return;
         int w = mc.getWindow().getGuiScaledWidth();
         int h = mc.getWindow().getGuiScaledHeight();
-        int panelW = 280, panelH = 112;
+        int panelW = 280, panelH = 230;
         int left = (w - panelW) / 2;
         int top = (h - panelH) / 2;
-        if (mouseX >= left - 42 && mouseX <= left - 6 && mouseY >= top + 50 && mouseY <= top + 86) {
+        if (mouseX >= left - 42 && mouseX <= left - 6 && mouseY >= top + 150 && mouseY <= top + 186) {
             mc.setScreen(new NovaEditHudScreen());
-        } else if (mouseX >= left + 52 && mouseX <= left + 228 && mouseY >= top + 50 && mouseY <= top + 86) {
+        } else if (mouseX >= left + 3 && mouseX <= left + 133 && mouseY >= top + 50 && mouseY <= top + 86) {
             mc.setScreen(new NovaMenuScreen());
-        } else if (mouseX >= left + 244 && mouseX <= left + 280 && mouseY >= top + 50 && mouseY <= top + 86) {
+        } else if (mouseX >= left + 137 && mouseX <= left + 173 && mouseY >= top + 50 && mouseY <= top + 86) {
             mc.setScreen(new NovaMenuScreen());
         }
     }
