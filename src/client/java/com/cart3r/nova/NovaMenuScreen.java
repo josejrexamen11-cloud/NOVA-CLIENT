@@ -33,14 +33,18 @@ public final class NovaMenuScreen extends Screen {
 
         int contentY = top + 140;
         if (page == 0) {
-            int gap = 8;
-            int colWidth = (inner - gap) / 2;
+            int gap = 7;
+            int colWidth = (inner - gap * 2) / 3;
             String[] modules = {"FPS", "Clock", "Keystrokes", "CPS", "Ping", "Armor", "Potions", "Totems"};
             for (int i = 0; i < modules.length; i++) {
-                int col = i % 2;
-                int row = i / 2;
-                addModuleButton(modules[i], left + 14 + col * (colWidth + gap), contentY + row * 34, colWidth);
+                int col = i % 3;
+                int row = i / 3;
+                addModuleButton(modules[i], left + 14 + col * (colWidth + gap), contentY + row * 36, colWidth);
             }
+            addRenderableWidget(Button.builder(fpsBoostLabel(), button -> {
+                NovaClient.toggleFpsBoost(minecraft);
+                button.setMessage(fpsBoostLabel());
+            }).bounds(left + 14, contentY + 3 * 36, colWidth, 26).build());
         } else if (page == 1) {
             addRenderableWidget(Button.builder(performanceLabel("FPS BOOST"), button -> {
                 NovaClient.toggleFpsBoost(minecraft);
@@ -77,6 +81,11 @@ public final class NovaMenuScreen extends Screen {
 
     private Component moduleLabel(String module) {
         return Component.literal(module + "     " + (NovaClient.enabled(module) ? "ON" : "OFF"));
+    }
+
+    private Component fpsBoostLabel() {
+        return Component.literal("FPS BOOST  " +
+                (NovaClient.performanceMode == NovaClient.PerformanceMode.BOOST ? "ON" : "OFF"));
     }
 
     private Component performanceLabel(String name) {
