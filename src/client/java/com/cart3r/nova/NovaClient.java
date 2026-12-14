@@ -240,6 +240,7 @@ public final class NovaClient implements ClientModInitializer {
             case "Armor" -> armorEnabled = !armorEnabled;
             case "Potions" -> potionsEnabled = !potionsEnabled;
             case "Totems" -> totemsEnabled = !totemsEnabled;
+            case "Crystal Optimizer" -> toggleCrystalOptimizer(Minecraft.getInstance());
         }
     }
 
@@ -253,6 +254,7 @@ public final class NovaClient implements ClientModInitializer {
             case "Armor" -> armorEnabled;
             case "Potions" -> potionsEnabled;
             case "Totems" -> totemsEnabled;
+            case "Crystal Optimizer" -> crystalOptimizerEnabled;
             default -> false;
         };
     }
