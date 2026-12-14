@@ -31,7 +31,7 @@ public final class NovaMenuScreen extends Screen {
         addTab("PERFORMANCE", 1, left + 14 + navWidth + navGap, navY, navWidth);
         addTab("HUD EDITOR", 2, left + 14 + (navWidth + navGap) * 2, navY, navWidth);
 
-        int contentY = top + 94;
+        int contentY = top + 140;
         if (page == 0) {
             int gap = 8;
             int colWidth = (inner - gap) / 2;
@@ -44,13 +44,11 @@ public final class NovaMenuScreen extends Screen {
         } else if (page == 1) {
             addRenderableWidget(Button.builder(performanceLabel("FPS BOOST"), button -> {
                 NovaClient.toggleFpsBoost(minecraft);
-                button.setMessage(performanceLabel("FPS BOOST"));
-                updatePerformanceButtonLabels();
+                rebuildWidgets();
             }).bounds(left + 14, contentY + 4, inner, 26).build());
             addRenderableWidget(Button.builder(performanceLabel("RECORDING MODE"), button -> {
                 NovaClient.toggleRecordingMode(minecraft);
-                button.setMessage(performanceLabel("RECORDING MODE"));
-                updatePerformanceButtonLabels();
+                rebuildWidgets();
             }).bounds(left + 14, contentY + 38, inner, 26).build());
         } else {
             addRenderableWidget(Button.builder(Component.literal("OPEN EDIT HUD"), button ->
@@ -86,11 +84,6 @@ public final class NovaMenuScreen extends Screen {
                 ? NovaClient.performanceMode == NovaClient.PerformanceMode.BOOST
                 : NovaClient.performanceMode == NovaClient.PerformanceMode.RECORDING;
         return Component.literal(name + "     " + (active ? "ON" : "OFF"));
-    }
-
-    private void updatePerformanceButtonLabels() {
-        // Button labels are refreshed on the next screen rebuild; the selected profile is
-        // also shown in the live status line rendered below.
     }
 
     @Override
