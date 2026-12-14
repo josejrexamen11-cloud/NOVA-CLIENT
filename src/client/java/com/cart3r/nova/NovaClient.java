@@ -27,6 +27,8 @@ public final class NovaClient implements ClientModInitializer {
     public static boolean potionsEnabled = true;
     public static boolean totemsEnabled = true;
     public static boolean crystalOptimizerEnabled = false;
+    public static boolean noAnimationsEnabled = false;
+    private static final Map<OptionInstance<?>, Object> savedAnimationOptions = new IdentityHashMap<>();
     private static Double savedCrystalEntityDistance;
     private static ParticleStatus savedCrystalParticles;
     public static final String[] HUD_MODULES = {"FPS", "Clock", "Keystrokes", "CPS", "Ping", "Armor", "Potions", "Totems"};
@@ -95,6 +97,55 @@ public final class NovaClient implements ClientModInitializer {
             savedCrystalParticles = null;
             crystalOptimizerEnabled = false;
         }
+    }
+
+
+    public static void toggleNoAnimations(Minecraft client) {
+        if (client == null) return;
+        if (!noAnimationsEnabled) {
+            savedAnimationOptions.clear();
+            saveAnimationOption(client.options.particles());
+            saveAnimationOption(client.options.weatherRadius());
+            saveAnimationOption(client.options.chunkSectionFadeInTime());
+            saveAnimationOption(client.options.screenEffectScale());
+            saveAnimationOption(client.options.fovEffectScale());
+            saveAnimationOption(client.options.darknessEffectScale());
+            saveAnimationOption(client.options.glintSpeed());
+            saveAnimationOption(client.options.damageTiltStrength());
+            saveAnimationOption(client.options.hideLightningFlash());
+            client.options.particles().set(ParticleStatus.MINIMAL);
+            client.options.weatherRadius().set(0);
+            client.options.chunkSectionFadeInTime().set(0.0);
+            client.options.screenEffectScale().set(0.0);
+            client.options.fovEffectScale().set(0.0);
+            client.options.darknessEffectScale().set(0.0);
+            client.options.glintSpeed().set(0.0);
+            client.options.damageTiltStrength().set(0.0);
+            client.options.hideLightningFlash().set(true);
+            noAnimationsEnabled = true;
+        } else {
+            restoreAnimationOption(client.options.particles());
+            restoreAnimationOption(client.options.weatherRadius());
+            restoreAnimationOption(client.options.chunkSectionFadeInTime());
+            restoreAnimationOption(client.options.screenEffectScale());
+            restoreAnimationOption(client.options.fovEffectScale());
+            restoreAnimationOption(client.options.darknessEffectScale());
+            restoreAnimationOption(client.options.glintSpeed());
+            restoreAnimationOption(client.options.damageTiltStrength());
+            restoreAnimationOption(client.options.hideLightningFlash());
+            savedAnimationOptions.clear();
+            noAnimationsEnabled = false;
+        }
+    }
+
+    private static <T> void saveAnimationOption(OptionInstance<T> option) {
+        savedAnimationOptions.put(option, option.get());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> void restoreAnimationOption(OptionInstance<T> option) {
+        Object value = savedAnimationOptions.get(option);
+        if (value != null) option.set((T) value);
     }
 
     public static void toggleFpsBoost(Minecraft client) {
@@ -241,6 +292,7 @@ public final class NovaClient implements ClientModInitializer {
             case "Potions" -> potionsEnabled = !potionsEnabled;
             case "Totems" -> totemsEnabled = !totemsEnabled;
             case "Crystal Optimizer" -> toggleCrystalOptimizer(Minecraft.getInstance());
+            case "No Animations" -> toggleNoAnimations(Minecraft.getInstance());
         }
     }
 
@@ -255,6 +307,7 @@ public final class NovaClient implements ClientModInitializer {
             case "Potions" -> potionsEnabled;
             case "Totems" -> totemsEnabled;
             case "Crystal Optimizer" -> crystalOptimizerEnabled;
+            case "No Animations" -> noAnimationsEnabled;
             default -> false;
         };
     }
