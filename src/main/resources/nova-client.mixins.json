@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "com.cart3r.nova.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["GameRendererMixin"],
+  "client": ["GameRendererMixin", "CameraMixin", "MouseHandlerMixin"],
   "injectors": { "defaultRequire": 0 }
 }
