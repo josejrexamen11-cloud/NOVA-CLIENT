@@ -59,7 +59,7 @@ public final class NovaMenuScreen extends Screen {
                     .bounds(left + 14, contentY + 4, inner, 28).build());
         }
 
-        addRenderableWidget(Button.builder(Component.literal("CLOSE  [C]"), button -> onClose())
+        addRenderableWidget(Button.builder(Component.literal("CLOSE"), button -> onClose())
                 .bounds(left + 14, top + panelHeight - 34, inner, 20).build());
     }
 
@@ -133,7 +133,7 @@ public final class NovaMenuScreen extends Screen {
 
         graphics.drawString(this.font, "NOVA", left + 14, top + 13, 0xFF83B7FF, true);
         graphics.drawString(this.font, "CLIENT", left + 56, top + 13, 0xFFFFFFFF, true);
-        graphics.drawString(this.font, "CLIENT CONTROL CENTER  /  PRESS C TO CLOSE", left + 14, top + 31, MUTED, false);
+        graphics.drawString(this.font, "CLIENT CONTROL CENTER", left + 14, top + 31, MUTED, false);
 
         if (page == 0) {
             graphics.drawString(this.font, "HUD MODULES", left + 14, top + 88, 0xFFE6F0FF, true);
