@@ -23,12 +23,12 @@ dependencies {
 
 loom {
     mixin {
-        defaultRefmapName = "nova-client-refmap.json"
+        defaultRefmapName = "rusty-client-refmap.json"
         useLegacyMixinAp = true
     }
     splitEnvironmentSourceSets()
     mods {
-        "nova-client" {
+        "rusty-client" {
             sourceSet sourceSets.main
             sourceSet sourceSets.client
         }
