@@ -119,8 +119,17 @@ public final class NovaEditHudScreen extends Screen {
                 float scale = Math.max(scaleX, scaleY);
                 NovaClient.hudScale[i] = Math.max(0.5f, Math.min(2.5f, scale));
             } else {
-                NovaClient.hudX[i] = Math.max(0, Math.min(width - 20, (int)event.x() - offsetX));
-                NovaClient.hudY[i] = Math.max(35, Math.min(height - 45, (int)event.y() - offsetY));
+                Minecraft mc = Minecraft.getInstance();
+                String module = NovaClient.HUD_MODULES[i];
+                float scale = NovaClient.hudScale[i];
+                int moduleW = Math.max(24, (int)(NovaHud.moduleWidth(module, mc) * scale));
+                int moduleH = Math.max(18, (int)(NovaHud.moduleHeight(module, mc) * scale));
+                // Clamp the whole overlay, not just its top-left point, so tall
+                // modules can be moved right down to the bottom edge without clipping.
+                int maxX = Math.max(0, width - moduleW - 4);
+                int maxY = Math.max(35, height - moduleH - 4);
+                NovaClient.hudX[i] = Math.max(0, Math.min(maxX, (int)event.x() - offsetX));
+                NovaClient.hudY[i] = Math.max(35, Math.min(maxY, (int)event.y() - offsetY));
             }
             return true;
         }
