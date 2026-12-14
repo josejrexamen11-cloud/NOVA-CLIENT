@@ -38,7 +38,7 @@ public final class NovaMenuScreen extends Screen {
         if (page == 0) {
             int gap = 7;
             int colWidth = (inner - gap * 2) / 3;
-            String[] modules = {"FPS", "Clock", "Keystrokes", "CPS", "Ping", "Armor", "Potions", "Totems", "Crystal Optimizer", "No Animations", "Free Look"};
+            String[] modules = {"FPS", "Clock", "Keystrokes", "CPS", "Ping", "Armor", "Potions", "Totems", "Crystal Optimizer", "No Animations", "Free Look", "Stretch Screen"};
             for (int i = 0; i < modules.length; i++) {
                 int col = i % 3;
                 int row = i / 3;
@@ -141,7 +141,8 @@ public final class NovaMenuScreen extends Screen {
 
         if (page == 0) {
             graphics.drawString(this.font, "HUD MODULES", left + 14, top + 88, 0xFFE6F0FF, true);
-            graphics.drawString(this.font, "Toggle the overlays you want displayed in-game.", left + 14, top + 101, MUTED, false);
+            graphics.drawString(this.font, "Toggle overlays and client visual modules.", left + 14, top + 101, MUTED, false);
+            graphics.drawString(this.font, "STRETCH SCREEN widens the full 3D game view.", left + 14, top + 114, MUTED, false);
         } else if (page == 1) {
             graphics.drawString(this.font, "PERFORMANCE PROFILES", left + 14, top + 88, 0xFFE6F0FF, true);
             String mode = switch (NovaClient.performanceMode) {
