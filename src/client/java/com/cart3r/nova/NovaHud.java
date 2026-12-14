@@ -16,53 +16,75 @@ public final class NovaHud {
     public static void render(GuiGraphics graphics, net.minecraft.client.DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui || mc.player == null) return;
-        int x = 8;
-        int y = 8;
+        for (int i = 0; i < NovaClient.HUD_MODULES.length; i++) {
+            String module = NovaClient.HUD_MODULES[i];
+            if (NovaClient.enabled(module)) drawModule(graphics, mc, module, NovaClient.hudX[i], NovaClient.hudY[i], NovaClient.hudScale[i]);
+        }
+    }
 
-        if (NovaClient.fpsEnabled) {
-            drawPanel(graphics, mc, "FPS  " + mc.getFps(), x, y);
-            y += 19;
-        }
-        if (NovaClient.clockEnabled) {
-            drawPanel(graphics, mc, "TIME  " + LocalTime.now().format(CLOCK), x, y);
-            y += 19;
-        }
-        if (NovaClient.pingEnabled) {
-            int ping = -1;
-            if (mc.getConnection() != null) {
-                var info = mc.getConnection().getPlayerInfo(mc.player.getUUID());
-                if (info != null) ping = info.getLatency();
+    public static int moduleWidth(String module, Minecraft mc) {
+        return switch (module) {
+            case "Keystrokes", "Armor" -> 148;
+            case "CPS" -> 100;
+            case "FPS" -> mc.font.width("FPS  " + mc.getFps()) + 12;
+            case "Clock" -> mc.font.width("TIME  12:00:00 PM") + 12;
+            case "Ping" -> mc.font.width("PING  999 ms") + 12;
+            case "Totems" -> mc.font.width("TOTEMS  99") + 12;
+            default -> 120;
+        };
+    }
+
+    public static int moduleHeight(String module, Minecraft mc) {
+        return switch (module) {
+            case "Keystrokes" -> 225;
+            case "Armor", "CPS" -> 38;
+            case "Potions" -> Math.max(19, mc.player == null ? 19 : mc.player.getActiveEffects().size() * 19);
+            default -> 19;
+        };
+    }
+
+    public static void drawModule(GuiGraphics g, Minecraft mc, String module, int x, int y, float scale) {
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(scale, scale, 1f);
+        switch (module) {
+            case "FPS" -> drawPanel(g, mc, "FPS  " + mc.getFps(), 0, 0);
+            case "Clock" -> drawPanel(g, mc, "TIME  " + LocalTime.now().format(CLOCK), 0, 0);
+            case "Ping" -> {
+                int ping = -1;
+                if (mc.getConnection() != null && mc.player != null) {
+                    var info = mc.getConnection().getPlayerInfo(mc.player.getUUID());
+                    if (info != null) ping = info.getLatency();
+                }
+                drawPanel(g, mc, "PING  " + (ping < 0 ? "--" : ping + " ms"), 0, 0);
             }
-            drawPanel(graphics, mc, "PING  " + (ping < 0 ? "--" : ping + " ms"), x, y);
-            y += 19;
-        }
-        if (NovaClient.totemsEnabled) {
-            int count = 0;
-            for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) {
-                ItemStack stack = mc.player.getInventory().getItem(i);
-                if (stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) count += stack.getCount();
+            case "Totems" -> {
+                int count = 0;
+                if (mc.player != null) for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) {
+                    ItemStack stack = mc.player.getInventory().getItem(i);
+                    if (stack.is(net.minecraft.world.item.Items.TOTEM_OF_UNDYING)) count += stack.getCount();
+                }
+                drawPanel(g, mc, "TOTEMS  " + count, 0, 0);
             }
-            drawPanel(graphics, mc, "TOTEMS  " + count, x, y);
-            y += 19;
-        }
-        if (NovaClient.armorEnabled) {
-            drawArmor(graphics, mc, x, y);
-            y += 38;
-        }
-        if (NovaClient.potionsEnabled) {
-            int effectY = y;
-            for (MobEffectInstance effect : mc.player.getActiveEffects()) {
-                String name = effect.getEffect().value().getDisplayName().getString();
-                int seconds = Math.max(0, effect.getDuration() / 20);
-                String duration = String.format("%d:%02d", seconds / 60, seconds % 60);
-                String level = effect.getAmplifier() > 0 ? " " + (effect.getAmplifier() + 1) : "";
-                drawPanel(graphics, mc, name + level + "  " + duration, x, effectY);
-                effectY += 19;
+            case "Armor" -> drawArmor(g, mc, 0, 0);
+            case "Potions" -> {
+                int yy = 0;
+                if (mc.player != null) for (MobEffectInstance effect : mc.player.getActiveEffects()) {
+                    String name = effect.getEffect().value().getDisplayName().getString();
+                    int seconds = Math.max(0, effect.getDuration() / 20);
+                    String duration = String.format("%d:%02d", seconds / 60, seconds % 60);
+                    String level = effect.getAmplifier() > 0 ? " " + (effect.getAmplifier() + 1) : "";
+                    drawPanel(g, mc, name + level + "  " + duration, 0, yy);
+                    yy += 19;
+                }
+            }
+            case "Keystrokes" -> drawKeystrokes(g, mc, 0, 0);
+            case "CPS" -> {
+                drawPanel(g, mc, "LMB  " + NovaClient.leftCps + " CPS", 0, 0);
+                drawPanel(g, mc, "RMB  " + NovaClient.rightCps + " CPS", 0, 19);
             }
         }
-        if (NovaClient.keysEnabled) {
-            drawKeystrokes(graphics, mc, NovaClient.keystrokesX, NovaClient.keystrokesY);
-        }
+        g.pose().popPose();
     }
 
     private static void drawArmor(GuiGraphics g, Minecraft mc, int x, int y) {
