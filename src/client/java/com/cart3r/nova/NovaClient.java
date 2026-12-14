@@ -31,6 +31,8 @@ public final class NovaClient implements ClientModInitializer {
     public static boolean freeLookEnabled = false;
     public static float freeLookYaw;
     public static float freeLookPitch;
+    public static int freeLookKey = GLFW.GLFW_KEY_V;
+    private static boolean freeLookKeyWasDown;
     private static final Map<OptionInstance<?>, Object> savedAnimationOptions = new IdentityHashMap<>();
     private static Double savedCrystalEntityDistance;
     private static ParticleStatus savedCrystalParticles;
@@ -69,6 +71,12 @@ public final class NovaClient implements ClientModInitializer {
                 }
             }
             cWasDown = down;
+
+            boolean freeLookDown = GLFW.glfwGetKey(window, freeLookKey) == GLFW.GLFW_PRESS;
+            if (freeLookDown && !freeLookKeyWasDown && client.screen == null) {
+                toggleFreeLook(client);
+            }
+            freeLookKeyWasDown = freeLookDown;
 
             boolean leftDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
             boolean rightDown = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
