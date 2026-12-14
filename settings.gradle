@@ -5,4 +5,4 @@ pluginManagement {
         mavenCentral()
     }
 }
-rootProject.name = 'nova-client'
+rootProject.name = 'rusty-client'
