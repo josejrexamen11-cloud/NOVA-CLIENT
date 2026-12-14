@@ -1,9 +1,9 @@
-name: Build NOVA Client
+name: Build Rusty Client (Minecraft Java 1.21.11)
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ main, rusty-client-java-lunar-hud ]
 
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: nova-client-minecraft-1.21.11
+          name: rusty-client-minecraft-1.21.11
           path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
