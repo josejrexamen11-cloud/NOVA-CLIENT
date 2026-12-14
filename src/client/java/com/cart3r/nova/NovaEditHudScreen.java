@@ -47,7 +47,7 @@ public final class NovaEditHudScreen extends Screen {
         g.fill(menuLeft, menuTop, menuLeft + menuWidth, menuTop + 2, 0xFF3978D8);
         g.fill(menuLeft, menuTop, menuLeft + 1, menuTop + menuHeight, 0xFF3978D8);
         g.fill(menuLeft + menuWidth - 1, menuTop, menuLeft + menuWidth, menuTop + menuHeight, 0xFF3978D8);
-        g.drawCenteredString(font, "NOVA CLIENT", width / 2, menuTop + 10, 0xFFB7D5FF);
+
         Minecraft mc = Minecraft.getInstance();
         for (int i = 0; i < NovaClient.HUD_MODULES.length; i++) {
             String module = NovaClient.HUD_MODULES[i];
