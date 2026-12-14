@@ -15,6 +15,7 @@ A client-side Fabric mod for Minecraft Java Edition 1.21.11.
 - Right Shift — open/close Edit HUD.
 - Click MODS in the center overlay to open the module menu.
 - Click HUD beside it to open Edit HUD.
+- HUD button clicks are consumed by the overlay, so they do not trigger an accidental in-game attack or use.
 
 ## Modules
 FPS, clock, keystrokes, CPS, ping, armor HUD, potion effects, totem count, Free Look, No Animations, Crystal Optimizer, Stretch Screen, FPS Boost and Recording Mode.
