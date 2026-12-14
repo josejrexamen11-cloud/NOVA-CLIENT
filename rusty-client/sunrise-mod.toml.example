@@ -1,0 +1,14 @@
+# Generate the real manifest with the Starling-matched cargo sunrise-mod tool.
+# Do not use the app version (0.9.2) as the native SDK commit.
+
+id = "rusty_client"
+name = "Rusty Client"
+version = "0.1.0"
+description = "Lightweight PvP HUD for Starling"
+authors = ["josejrexamen11-cloud"]
+license = "GPL-3.0"
+side = "client"
+
+[native]
+game = "26.3"
+sunrise = "REPLACE_WITH_EXACT_40_CHARACTER_SDK_COMMIT"
