@@ -47,24 +47,14 @@ public final class NovaHud {
     }
 
     private static void drawCenterControls(GuiGraphics g, Minecraft mc, int width, int height) {
-        int panelW = 280, panelH = 230;
-        int x = (width - panelW) / 2;
-        int y = (height - panelH) / 2;
+        // Compact floating controls only: no empty center frame or client logo.
+        int x = (width - 280) / 2;
+        int y = height / 2 + 24;
 
-        // Thin purple outline and very light glass tint, preserving gameplay visibility.
-        g.fill(x, y, x + panelW, y + 1, 0x806D668E);
-        g.fill(x, y + panelH - 1, x + panelW, y + panelH, 0x806D668E);
-        g.fill(x, y, x + 1, y + panelH, 0x806D668E);
-        g.fill(x + panelW - 1, y, x + panelW, y + panelH, 0x806D668E);
-        g.fill(x + 1, y + 1, x + panelW - 1, y + panelH - 1, 0x10000000);
-
-        // Left: edit-HUD shortcut.
-        drawButton(g, mc, "HUD", x - 42, y + 150, 36, 36);
-        // Center: the only labeled primary button.
-        drawButton(g, mc, "MODS", x + 3, y + 150, 130, 36);
-        // Right: cosmetics shortcut.
-        drawButton(g, mc, "◇", x + 137, y + 150, 36, 36);
-        g.fill(x + 166, y + 148, x + 171, y + 153, 0xFF36C78A);
+        drawButton(g, mc, "HUD", x - 42, y, 36, 36);
+        drawButton(g, mc, "MODS", x + 3, y, 130, 36);
+        drawButton(g, mc, "◇", x + 137, y, 36, 36);
+        g.fill(x + 166, y - 2, x + 171, y + 3, 0xFF36C78A);
     }
 
     private static void drawButton(GuiGraphics g, Minecraft mc, String label, int x, int y, int w, int h) {
