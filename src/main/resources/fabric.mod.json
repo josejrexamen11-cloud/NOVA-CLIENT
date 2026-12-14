@@ -5,7 +5,6 @@
   "name": "NOVA Client",
   "description": "A lightweight, client-side Minecraft utility and HUD mod.",
   "environment": "client",
-  "mixins": ["nova-client.mixins.json"],
   "entrypoints": {
     "client": ["com.cart3r.nova.NovaClient"]
   },
