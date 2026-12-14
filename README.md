@@ -1,26 +1,32 @@
-# NOVA Client
+# Rusty Client
 
-A standalone client-side Fabric mod for Minecraft Java Edition 1.21.11.
+A client-side Fabric mod for Minecraft Java Edition 1.21.11.
 
-## Current features
-- Press C to open the NOVA in-game menu.
-- Dark navy/blue module panel.
-- Toggleable FPS, clock, and WASD HUD elements.
-- Fabric client-only mod; no server installation is required.
+## HUD
+- Compact transparent center panel with a single MODS button; no center logo.
+- Left HUD shortcut opens the draggable HUD editor.
+- Right shortcut opens the client menu.
+- Compact WASD + LMB/RMB keystrokes at the lower-left.
+- Small right-edge FPS/Ping scoreboard.
+- Vanilla boss bar and hotbar are left intact.
+
+## Controls
+- C — open/close the module menu.
+- Right Shift — open/close Edit HUD.
+- Click MODS in the center overlay to open the module menu.
+- Click HUD beside it to open Edit HUD.
+
+## Modules
+FPS, clock, keystrokes, CPS, ping, armor HUD, potion effects, totem count, Free Look, No Animations, Crystal Optimizer, Stretch Screen, FPS Boost and Recording Mode.
+
+HUD modules can be moved and resized in Edit HUD. Performance options can be restored by turning the selected profile off.
 
 ## Requirements
 - Minecraft Java Edition 1.21.11
-- Fabric Loader 0.18.4 or newer
-- Fabric API for Minecraft 1.21.11
+- Fabric Loader 0.18.4+
+- Fabric API for 1.21.11
 - Java 21
 
 ## Build
-Run `gradle build` with Gradle 8.14.3 and JDK 21. The remapped mod JAR is generated in `build/libs/`.
-
-GitHub Actions builds the project on pushes to `main` and manual workflow dispatch. Download the `nova-client-minecraft-1.21.11` artifact from the completed workflow run.
-
-## Install
-Copy the built NOVA JAR and the matching Fabric API JAR into your Minecraft `mods` folder, then launch the Fabric 1.21.11 profile.
-
-## Status
-This is an early implementation. CPS, ping, freelook, armor HUD, persistent configuration, and the draggable HUD editor are not implemented yet.
+Run gradle build with JDK 21. The remapped JAR is generated in build/libs/.
+GitHub Actions uploads the rusty-client-minecraft-1.21.11 artifact on pushes to the build branch and manual workflow runs.
