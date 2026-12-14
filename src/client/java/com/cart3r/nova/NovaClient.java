@@ -28,6 +28,9 @@ public final class NovaClient implements ClientModInitializer {
     public static boolean totemsEnabled = true;
     public static boolean crystalOptimizerEnabled = false;
     public static boolean noAnimationsEnabled = false;
+    public static boolean freeLookEnabled = false;
+    public static float freeLookYaw;
+    public static float freeLookPitch;
     private static final Map<OptionInstance<?>, Object> savedAnimationOptions = new IdentityHashMap<>();
     private static Double savedCrystalEntityDistance;
     private static ParticleStatus savedCrystalParticles;
@@ -80,6 +83,23 @@ public final class NovaClient implements ClientModInitializer {
             leftCps = leftClicks.size();
             rightCps = rightClicks.size();
         });
+    }
+
+
+    public static void toggleFreeLook(Minecraft client) {
+        if (client == null || client.player == null) return;
+        if (!freeLookEnabled) {
+            freeLookYaw = client.player.getYRot();
+            freeLookPitch = client.player.getXRot();
+            freeLookEnabled = true;
+        } else {
+            freeLookEnabled = false;
+        }
+    }
+
+    public static void addFreeLookRotation(double yaw, double pitch) {
+        freeLookYaw += (float) yaw;
+        freeLookPitch = Math.max(-90.0f, Math.min(90.0f, freeLookPitch + (float) pitch));
     }
 
     public static void toggleCrystalOptimizer(Minecraft client) {
@@ -293,6 +313,7 @@ public final class NovaClient implements ClientModInitializer {
             case "Totems" -> totemsEnabled = !totemsEnabled;
             case "Crystal Optimizer" -> toggleCrystalOptimizer(Minecraft.getInstance());
             case "No Animations" -> toggleNoAnimations(Minecraft.getInstance());
+            case "Free Look" -> toggleFreeLook(Minecraft.getInstance());
         }
     }
 
@@ -308,6 +329,7 @@ public final class NovaClient implements ClientModInitializer {
             case "Totems" -> totemsEnabled;
             case "Crystal Optimizer" -> crystalOptimizerEnabled;
             case "No Animations" -> noAnimationsEnabled;
+            case "Free Look" -> freeLookEnabled;
             default -> false;
         };
     }
