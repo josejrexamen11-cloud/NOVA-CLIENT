@@ -26,7 +26,7 @@ public abstract class MouseHandlerMixin {
         }
         entity.turn(yaw, pitch);
     }
-    @Inject(method = "onPress", at = @At("HEAD"))
+    @Inject(method = "onPress", at = @At("HEAD"), cancellable = true)
     private void nova$clickHud(long window, int button, int action, int mods, CallbackInfo ci) {
         if (action != GLFW.GLFW_PRESS) return;
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
@@ -36,7 +36,7 @@ public abstract class MouseHandlerMixin {
         GLFW.glfwGetCursorPos(window, cursorX, cursorY);
         double guiX = cursorX[0] * mc.getWindow().getGuiScaledWidth() / mc.getWindow().getWidth();
         double guiY = cursorY[0] * mc.getWindow().getGuiScaledHeight() / mc.getWindow().getHeight();
-        NovaClient.handleHudClick(guiX, guiY, button);
+        if (NovaClient.handleHudClick(guiX, guiY, button)) ci.cancel();
     }
 
 }
