@@ -26,6 +26,9 @@ public final class NovaClient implements ClientModInitializer {
     public static boolean armorEnabled = true;
     public static boolean potionsEnabled = true;
     public static boolean totemsEnabled = true;
+    public static boolean crystalOptimizerEnabled = false;
+    private static Double savedCrystalEntityDistance;
+    private static ParticleStatus savedCrystalParticles;
     public static final String[] HUD_MODULES = {"FPS", "Clock", "Keystrokes", "CPS", "Ping", "Armor", "Potions", "Totems"};
     public static final int[] hudX = {8, 8, 8, 8, 8, 8, 8, 8};
     public static final int[] hudY = {8, 27, 48, 260, 46, 65, 110, 84};
@@ -75,6 +78,23 @@ public final class NovaClient implements ClientModInitializer {
             leftCps = leftClicks.size();
             rightCps = rightClicks.size();
         });
+    }
+
+    public static void toggleCrystalOptimizer(Minecraft client) {
+        if (client == null) return;
+        if (!crystalOptimizerEnabled) {
+            savedCrystalEntityDistance = client.options.entityDistanceScaling().get();
+            savedCrystalParticles = client.options.particles().get();
+            client.options.entityDistanceScaling().set(Math.min(savedCrystalEntityDistance, 0.5));
+            client.options.particles().set(ParticleStatus.MINIMAL);
+            crystalOptimizerEnabled = true;
+        } else {
+            if (savedCrystalEntityDistance != null) client.options.entityDistanceScaling().set(savedCrystalEntityDistance);
+            if (savedCrystalParticles != null) client.options.particles().set(savedCrystalParticles);
+            savedCrystalEntityDistance = null;
+            savedCrystalParticles = null;
+            crystalOptimizerEnabled = false;
+        }
     }
 
     public static void toggleFpsBoost(Minecraft client) {
