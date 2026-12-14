@@ -1,6 +1,11 @@
 package com.cart3r.nova;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.OptionInstance;
+import net.minecraft.client.GraphicsPreset;
+import net.minecraft.client.CloudStatus;
+import net.minecraft.client.ParticleStatus;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.resources.Identifier;
@@ -8,6 +13,8 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.IdentityHashMap;
+import java.util.Map;
 
 public final class NovaClient implements ClientModInitializer {
     public static final String MOD_ID = "nova-client";
@@ -27,6 +34,10 @@ public final class NovaClient implements ClientModInitializer {
     public static int keystrokesY = 48;
     public static int leftCps;
     public static int rightCps;
+
+    public enum PerformanceMode { OFF, BOOST, RECORDING }
+    public static PerformanceMode performanceMode = PerformanceMode.OFF;
+    private static final Map<OptionInstance<?>, Object> savedOptions = new IdentityHashMap<>();
 
     private static boolean cWasDown;
     private static boolean leftWasDown;
@@ -64,6 +75,112 @@ public final class NovaClient implements ClientModInitializer {
             leftCps = leftClicks.size();
             rightCps = rightClicks.size();
         });
+    }
+
+    public static void toggleFpsBoost(Minecraft client) {
+        setPerformanceMode(client, performanceMode == PerformanceMode.BOOST
+                ? PerformanceMode.OFF : PerformanceMode.BOOST);
+    }
+
+    public static void toggleRecordingMode(Minecraft client) {
+        setPerformanceMode(client, performanceMode == PerformanceMode.RECORDING
+                ? PerformanceMode.OFF : PerformanceMode.RECORDING);
+    }
+
+    private static void setPerformanceMode(Minecraft client, PerformanceMode mode) {
+        if (client == null) return;
+        if (mode == PerformanceMode.OFF) {
+            if (performanceMode != PerformanceMode.OFF) restorePerformanceOptions(client);
+            performanceMode = PerformanceMode.OFF;
+            return;
+        }
+
+        if (performanceMode == PerformanceMode.OFF) savePerformanceOptions(client.options);
+        performanceMode = mode;
+        applyPerformanceOptions(client, mode == PerformanceMode.RECORDING);
+    }
+
+    private static <T> void saveOption(OptionInstance<T> option) {
+        savedOptions.put(option, option.get());
+    }
+
+    private static void savePerformanceOptions(net.minecraft.client.Options options) {
+        savedOptions.clear();
+        saveOption(options.graphicsPreset());
+        saveOption(options.renderDistance());
+        saveOption(options.simulationDistance());
+        saveOption(options.entityDistanceScaling());
+        saveOption(options.cloudStatus());
+        saveOption(options.particles());
+        saveOption(options.ambientOcclusion());
+        saveOption(options.entityShadows());
+        saveOption(options.biomeBlendRadius());
+        saveOption(options.mipmapLevels());
+        saveOption(options.vignette());
+        saveOption(options.improvedTransparency());
+        saveOption(options.weatherRadius());
+        saveOption(options.cutoutLeaves());
+        saveOption(options.enableVsync());
+    }
+
+    private static void applyPerformanceOptions(Minecraft client, boolean recording) {
+        net.minecraft.client.Options options = client.options;
+        options.applyGraphicsPreset(GraphicsPreset.FAST);
+        options.cloudStatus().set(CloudStatus.OFF);
+        options.particles().set(ParticleStatus.MINIMAL);
+        options.ambientOcclusion().set(false);
+        options.entityShadows().set(false);
+        options.biomeBlendRadius().set(0);
+        options.vignette().set(false);
+        options.improvedTransparency().set(false);
+        options.cutoutLeaves().set(false);
+
+        if (recording) {
+            // Recording profile prioritizes steadier frame delivery and lower GPU load.
+            options.renderDistance().set(6);
+            options.simulationDistance().set(5);
+            options.entityDistanceScaling().set(0.5);
+            options.weatherRadius().set(3);
+            options.mipmapLevels().set(0);
+            options.enableVsync().set(false);
+        } else {
+            // General profile keeps more world detail while reducing expensive effects.
+            options.renderDistance().set(8);
+            options.simulationDistance().set(5);
+            options.entityDistanceScaling().set(0.75);
+            options.weatherRadius().set(5);
+            options.mipmapLevels().set(2);
+            options.enableVsync().set(false);
+        }
+    }
+
+    private static void restorePerformanceOptions(Minecraft client) {
+        net.minecraft.client.Options options = client.options;
+        Object preset = savedOptions.get(options.graphicsPreset());
+        if (preset instanceof GraphicsPreset graphicsPreset) {
+            options.applyGraphicsPreset(graphicsPreset);
+        }
+        restoreOption(options.renderDistance());
+        restoreOption(options.simulationDistance());
+        restoreOption(options.entityDistanceScaling());
+        restoreOption(options.cloudStatus());
+        restoreOption(options.particles());
+        restoreOption(options.ambientOcclusion());
+        restoreOption(options.entityShadows());
+        restoreOption(options.biomeBlendRadius());
+        restoreOption(options.mipmapLevels());
+        restoreOption(options.vignette());
+        restoreOption(options.improvedTransparency());
+        restoreOption(options.weatherRadius());
+        restoreOption(options.cutoutLeaves());
+        restoreOption(options.enableVsync());
+        savedOptions.clear();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> void restoreOption(OptionInstance<T> option) {
+        Object value = savedOptions.get(option);
+        if (value != null) option.set((T) value);
     }
 
     private static void trimClicks(Deque<Long> clicks, long now) {
