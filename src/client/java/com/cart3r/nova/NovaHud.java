@@ -24,7 +24,8 @@ public final class NovaHud {
 
     public static int moduleWidth(String module, Minecraft mc) {
         return switch (module) {
-            case "Keystrokes", "Armor" -> 148;
+            case "Keystrokes" -> 177;
+            case "Armor" -> 148;
             case "CPS" -> 100;
             case "FPS" -> mc.font.width("FPS  " + mc.getFps()) + 12;
             case "Clock" -> mc.font.width("TIME  12:00:00 PM") + 12;
@@ -36,7 +37,7 @@ public final class NovaHud {
 
     public static int moduleHeight(String module, Minecraft mc) {
         return switch (module) {
-            case "Keystrokes" -> 225;
+            case "Keystrokes" -> 177;
             case "Armor", "CPS" -> 38;
             case "Potions" -> Math.max(19, mc.player == null ? 19 : mc.player.getActiveEffects().size() * 19);
             default -> 19;
@@ -112,8 +113,9 @@ public final class NovaHud {
     }
 
     public static void drawKeystrokes(GuiGraphics g, Minecraft mc, int x, int y) {
-        int key = 46;
-        int gap = 5;
+        // Compact layout: W above A/S/D, then LMB/RMB.
+        int key = 57;
+        int gap = 3;
         int width = key * 3 + gap * 2;
         int centerX = x + (width - key) / 2;
 
@@ -124,27 +126,22 @@ public final class NovaHud {
 
         int mouseY = y + (key + gap) * 2;
         int mouseWidth = (width - gap) / 2;
-        drawMouse(g, mc, "LMB", NovaClient.leftCps + " CPS", x, mouseY, mouseWidth, 62);
-        drawMouse(g, mc, "RMB", NovaClient.rightCps + " CPS", x + mouseWidth + gap, mouseY, mouseWidth, 62);
-
-        int spaceY = mouseY + 62 + gap;
-        g.drawString(mc.font, "________________", x + (width - mc.font.width("________________")) / 2,
-                spaceY + 22, 0xFFFFFFFF, true);
+        drawMouse(g, mc, "LMB", x, mouseY, mouseWidth, key);
+        drawMouse(g, mc, "RMB", x + mouseWidth + gap, mouseY, mouseWidth, key);
     }
 
     private static void drawKey(GuiGraphics g, Minecraft mc, String label, int x, int y,
                                 int w, int h, boolean pressed) {
+        g.fill(x, y, x + w, y + h, pressed ? 0xCC263F68 : 0x99000000);
         int tx = x + (w - mc.font.width(label)) / 2;
         int ty = y + (h - 9) / 2;
-        g.drawString(mc.font, label, tx, ty, pressed ? 0xFF79B5FF : 0xFFFFFFFF, true);
+        g.drawString(mc.font, label, tx, ty, 0xFFFFFFFF, false);
     }
 
-    private static void drawMouse(GuiGraphics g, Minecraft mc, String button, String cps,
+    private static void drawMouse(GuiGraphics g, Minecraft mc, String label,
                                   int x, int y, int w, int h) {
-        int firstX = x + (w - mc.font.width(button)) / 2;
-        int secondX = x + (w - mc.font.width(cps)) / 2;
-        g.drawString(mc.font, button, firstX, y + 12, 0xFFFFFFFF, true);
-        g.drawString(mc.font, cps, secondX, y + 36, 0xFFFFFFFF, true);
+        g.fill(x, y, x + w, y + h, 0x99000000);
+        g.drawCenteredString(mc.font, label, x + w / 2, y + (h - 9) / 2, 0xFFFFFFFF);
     }
 
     private static void drawPanel(GuiGraphics graphics, Minecraft mc, String text, int x, int y) {
