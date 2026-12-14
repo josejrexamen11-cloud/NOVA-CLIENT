@@ -13,8 +13,10 @@ public abstract class GameRendererMixin {
     @Inject(method = "getProjectionMatrix", at = @At("RETURN"), cancellable = true, require = 0)
     private void nova$stretchGameView(float fov, CallbackInfoReturnable<Matrix4f> cir) {
         if (NovaClient.stretchScreenEnabled && cir.getReturnValue() != null) {
+            // Expand the horizontal projection (4:3-style stretched look). A factor below 1.0
+            // compresses the picture, which was the cause of the previous broken effect.
             Matrix4f stretched = new Matrix4f(cir.getReturnValue());
-            stretched.scale(0.75f, 1.0f, 1.0f);
+            stretched.scale(1.3333334f, 1.0f, 1.0f);
             cir.setReturnValue(stretched);
         }
     }
