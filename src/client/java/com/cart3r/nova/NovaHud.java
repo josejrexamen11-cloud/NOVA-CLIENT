@@ -44,9 +44,9 @@ public final class NovaHud {
     }
 
     public static void drawModule(GuiGraphics g, Minecraft mc, String module, int x, int y, float scale) {
-        g.pose().pushPose();
-        g.pose().translate(x, y, 0);
-        g.pose().scale(scale, scale, 1f);
+        g.pose().pushMatrix();
+        g.pose().translate((float)x, (float)y);
+        g.pose().scale(scale, scale);
         switch (module) {
             case "FPS" -> drawPanel(g, mc, "FPS  " + mc.getFps(), 0, 0);
             case "Clock" -> drawPanel(g, mc, "TIME  " + LocalTime.now().format(CLOCK), 0, 0);
@@ -84,7 +84,7 @@ public final class NovaHud {
                 drawPanel(g, mc, "RMB  " + NovaClient.rightCps + " CPS", 0, 19);
             }
         }
-        g.pose().popPose();
+        g.pose().popMatrix();
     }
 
     private static void drawArmor(GuiGraphics g, Minecraft mc, int x, int y) {
