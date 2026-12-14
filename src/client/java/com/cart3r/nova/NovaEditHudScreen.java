@@ -11,6 +11,8 @@ public final class NovaEditHudScreen extends Screen {
     private int selected = -1;
     private boolean resizing;
     private int offsetX, offsetY;
+    private int resizeStartX, resizeStartY;
+    private float resizeStartScale;
 
     public NovaEditHudScreen() { super(Component.literal("NOVA Edit HUD")); }
 
@@ -68,7 +70,10 @@ public final class NovaEditHudScreen extends Screen {
             g.fill(x - 2, y + h, x + w + 2, y + h + 2, 0xFF3978D8);
             g.fill(x - 2, y, x, y + h, 0xFF3978D8);
             g.fill(x + w, y, x + w + 2, y + h, 0xFF3978D8);
-            g.fill(x + w - 7, y + h - 7, x + w + 3, y + h + 3, 0xFF69A9FF);
+            // Large, high-contrast resize grip at the bottom-right corner.
+            g.fill(x + w - 18, y + h - 18, x + w + 4, y + h + 4, 0xFF10294A);
+            g.fill(x + w - 15, y + h - 15, x + w + 1, y + h + 1, 0xFF69A9FF);
+            g.fill(x + w - 12, y + h - 12, x + w - 8, y + h - 8, 0xFFFFFFFF);
             g.drawString(font, module, x, Math.max(35, y - 12), 0xFFB7C8E2, true);
         }
         super.render(g, mouseX, mouseY, delta);
@@ -86,8 +91,13 @@ public final class NovaEditHudScreen extends Screen {
                 float scale = NovaClient.hudScale[i];
                 int w = Math.max(24, (int)(NovaHud.moduleWidth(module, mc) * scale));
                 int h = Math.max(18, (int)(NovaHud.moduleHeight(module, mc) * scale));
-                if (mx >= x + w - 12 && mx <= x + w + 5 && my >= y + h - 12 && my <= y + h + 5) {
-                    selected = i; resizing = true; return true;
+                if (mx >= x + w - 20 && mx <= x + w + 8 && my >= y + h - 20 && my <= y + h + 8) {
+                    selected = i;
+                    resizing = true;
+                    resizeStartX = mx;
+                    resizeStartY = my;
+                    resizeStartScale = scale;
+                    return true;
                 }
                 if (mx >= x - 3 && mx <= x + w + 3 && my >= y - 3 && my <= y + h + 3) {
                     selected = i; resizing = false; offsetX = mx - x; offsetY = my - y; return true;
@@ -103,7 +113,10 @@ public final class NovaEditHudScreen extends Screen {
             int i = selected;
             if (resizing) {
                 int baseW = Math.max(24, NovaHud.moduleWidth(NovaClient.HUD_MODULES[i], Minecraft.getInstance()));
-                float scale = ((float)((int)event.x() - NovaClient.hudX[i])) / baseW;
+                int baseH = Math.max(18, NovaHud.moduleHeight(NovaClient.HUD_MODULES[i], Minecraft.getInstance()));
+                float scaleX = resizeStartScale + ((float)event.x() - resizeStartX) / baseW;
+                float scaleY = resizeStartScale + ((float)event.y() - resizeStartY) / baseH;
+                float scale = Math.max(scaleX, scaleY);
                 NovaClient.hudScale[i] = Math.max(0.5f, Math.min(2.5f, scale));
             } else {
                 NovaClient.hudX[i] = Math.max(0, Math.min(width - 20, (int)event.x() - offsetX));
