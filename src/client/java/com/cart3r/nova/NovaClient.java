@@ -54,8 +54,8 @@ public final class NovaClient implements ClientModInitializer {
             // C toggles only the NOVA menu; it does not close unrelated screens.
             if (down && !cWasDown) {
                 if (client.screen == null) {
-                    client.setScreen(new NovaMenuScreen());
-                } else if (client.screen instanceof NovaMenuScreen) {
+                    client.setScreen(new NovaEditHudScreen());
+                } else if (client.screen instanceof NovaEditHudScreen || client.screen instanceof NovaMenuScreen) {
                     client.setScreen(null);
                 }
             }
