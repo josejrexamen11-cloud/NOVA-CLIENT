@@ -97,7 +97,6 @@ public final class NovaHud {
         };
         for (ItemStack stack : armor) {
             int drawX = x + slot * 38;
-            g.fill(drawX, y, drawX + 34, y + 34, 0xC9101B31);
             if (!stack.isEmpty()) {
                 g.renderItem(stack, drawX + 9, y + 2);
                 if (stack.isDamageableItem()) {
@@ -129,35 +128,26 @@ public final class NovaHud {
         drawMouse(g, mc, "RMB", NovaClient.rightCps + " CPS", x + mouseWidth + gap, mouseY, mouseWidth, 62);
 
         int spaceY = mouseY + 62 + gap;
-        g.fill(x, spaceY, x + width, spaceY + 56, 0xB85C5C5C);
         g.drawString(mc.font, "________________", x + (width - mc.font.width("________________")) / 2,
                 spaceY + 22, 0xFFFFFFFF, true);
     }
 
     private static void drawKey(GuiGraphics g, Minecraft mc, String label, int x, int y,
                                 int w, int h, boolean pressed) {
-        g.fill(x, y, x + w, y + h, pressed ? 0xD8878787 : 0xB85C5C5C);
         int tx = x + (w - mc.font.width(label)) / 2;
         int ty = y + (h - 9) / 2;
-        g.drawString(mc.font, label, tx + 3, ty + 3, 0xFF333333, false);
-        g.drawString(mc.font, label, tx, ty, 0xFFFFFFFF, false);
+        g.drawString(mc.font, label, tx, ty, pressed ? 0xFF79B5FF : 0xFFFFFFFF, true);
     }
 
     private static void drawMouse(GuiGraphics g, Minecraft mc, String button, String cps,
                                   int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, 0xB85C5C5C);
         int firstX = x + (w - mc.font.width(button)) / 2;
         int secondX = x + (w - mc.font.width(cps)) / 2;
-        g.drawString(mc.font, button, firstX + 3, y + 12 + 3, 0xFF333333, true);
         g.drawString(mc.font, button, firstX, y + 12, 0xFFFFFFFF, true);
-        g.drawString(mc.font, cps, secondX + 3, y + 36 + 3, 0xFF333333, true);
         g.drawString(mc.font, cps, secondX, y + 36, 0xFFFFFFFF, true);
     }
 
     private static void drawPanel(GuiGraphics graphics, Minecraft mc, String text, int x, int y) {
-        int width = mc.font.width(text) + 12;
-        graphics.fill(x, y, x + width, y + 15, 0xC9101B31);
-        graphics.fill(x, y, x + 2, y + 15, 0xFF3978D8);
-        graphics.drawString(mc.font, text, x + 7, y + 4, 0xFFFFFFFF, true);
+        graphics.drawString(mc.font, text, x, y + 4, 0xFFFFFFFF, true);
     }
 }
