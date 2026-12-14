@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.GraphicsPreset;
 import net.minecraft.client.CloudStatus;
+import net.minecraft.server.level.ParticleStatus;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.resources.Identifier;
@@ -119,6 +120,14 @@ public final class NovaClient implements ClientModInitializer {
         saveOption(options.weatherRadius());
         saveOption(options.cutoutLeaves());
         saveOption(options.enableVsync());
+        saveOption(options.particles());
+        saveOption(options.chunkSectionFadeInTime());
+        saveOption(options.screenEffectScale());
+        saveOption(options.fovEffectScale());
+        saveOption(options.darknessEffectScale());
+        saveOption(options.glintSpeed());
+        saveOption(options.damageTiltStrength());
+        saveOption(options.hideLightningFlash());
     }
 
     private static void applyPerformanceOptions(Minecraft client, boolean recording) {
@@ -131,6 +140,16 @@ public final class NovaClient implements ClientModInitializer {
         options.vignette().set(false);
         options.improvedTransparency().set(false);
         options.cutoutLeaves().set(false);
+
+        // Strip expensive visual motion while FPS Boost is active.
+        options.particles().set(ParticleStatus.MINIMAL);
+        options.chunkSectionFadeInTime().set(0.0);
+        options.screenEffectScale().set(0.0);
+        options.fovEffectScale().set(0.0);
+        options.darknessEffectScale().set(0.0);
+        options.glintSpeed().set(0.0);
+        options.damageTiltStrength().set(0.0);
+        options.hideLightningFlash().set(true);
 
         if (recording) {
             // Recording profile prioritizes steadier frame delivery and lower GPU load.
@@ -170,6 +189,14 @@ public final class NovaClient implements ClientModInitializer {
         restoreOption(options.weatherRadius());
         restoreOption(options.cutoutLeaves());
         restoreOption(options.enableVsync());
+        restoreOption(options.particles());
+        restoreOption(options.chunkSectionFadeInTime());
+        restoreOption(options.screenEffectScale());
+        restoreOption(options.fovEffectScale());
+        restoreOption(options.darknessEffectScale());
+        restoreOption(options.glintSpeed());
+        restoreOption(options.damageTiltStrength());
+        restoreOption(options.hideLightningFlash());
         savedOptions.clear();
     }
 
