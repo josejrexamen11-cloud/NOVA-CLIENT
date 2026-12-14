@@ -35,7 +35,7 @@ public final class NovaMenuScreen extends Screen {
         if (page == 0) {
             int gap = 7;
             int colWidth = (inner - gap * 2) / 3;
-            String[] modules = {"FPS", "Clock", "Keystrokes", "CPS", "Ping", "Armor", "Potions", "Totems", "Crystal Optimizer", "No Animations"};
+            String[] modules = {"FPS", "Clock", "Keystrokes", "CPS", "Ping", "Armor", "Potions", "Totems", "Crystal Optimizer", "No Animations", "Free Look"};
             for (int i = 0; i < modules.length; i++) {
                 int col = i % 3;
                 int row = i / 3;
