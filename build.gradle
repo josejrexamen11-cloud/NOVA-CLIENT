@@ -24,6 +24,7 @@ dependencies {
 loom {
     mixin {
         defaultRefmapName = "nova-client-refmap.json"
+        useLegacyMixinAp = true
     }
     splitEnvironmentSourceSets()
     mods {
