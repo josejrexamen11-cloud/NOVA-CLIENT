@@ -5,7 +5,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.GraphicsPreset;
 import net.minecraft.client.CloudStatus;
-import net.minecraft.client.ParticleStatus;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.resources.Identifier;
@@ -111,7 +110,6 @@ public final class NovaClient implements ClientModInitializer {
         saveOption(options.simulationDistance());
         saveOption(options.entityDistanceScaling());
         saveOption(options.cloudStatus());
-        saveOption(options.particles());
         saveOption(options.ambientOcclusion());
         saveOption(options.entityShadows());
         saveOption(options.biomeBlendRadius());
@@ -127,7 +125,6 @@ public final class NovaClient implements ClientModInitializer {
         net.minecraft.client.Options options = client.options;
         options.applyGraphicsPreset(GraphicsPreset.FAST);
         options.cloudStatus().set(CloudStatus.OFF);
-        options.particles().set(ParticleStatus.MINIMAL);
         options.ambientOcclusion().set(false);
         options.entityShadows().set(false);
         options.biomeBlendRadius().set(0);
@@ -164,7 +161,6 @@ public final class NovaClient implements ClientModInitializer {
         restoreOption(options.simulationDistance());
         restoreOption(options.entityDistanceScaling());
         restoreOption(options.cloudStatus());
-        restoreOption(options.particles());
         restoreOption(options.ambientOcclusion());
         restoreOption(options.entityShadows());
         restoreOption(options.biomeBlendRadius());
