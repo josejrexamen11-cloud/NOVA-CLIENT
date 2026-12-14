@@ -318,7 +318,7 @@ public final class NovaClient implements ClientModInitializer {
         } else if (mouseX >= left + 3 && mouseX <= left + 133 && mouseY >= rowY && mouseY <= rowY + 36) {
             mc.setScreen(new NovaMenuScreen());
             return true;
-        } else if (mouseX >= left + 137 && mouseX <= left + 173 && mouseY >= top + 50 && mouseY <= top + 86) {
+        } else if (mouseX >= left + 137 && mouseX <= left + 173 && mouseY >= rowY && mouseY <= rowY + 36) {
             mc.setScreen(new NovaMenuScreen());
             return true;
         }
